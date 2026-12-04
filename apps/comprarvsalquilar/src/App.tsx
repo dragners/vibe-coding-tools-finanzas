@@ -1,3 +1,6 @@
+import { monthlyPayment, simulate } from "./calculations";
+import { calcPurchaseTax, CCAA_LIST } from "./taxes";
+import type { HomeType } from "./taxes";
 import React, { useState, useMemo, useEffect, useRef, useId } from 'react';
 import {
   ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis,
@@ -7,7 +10,6 @@ import {
 // ─── Types & Constants ──────────────────────────────────────────
 
 type Lang = 'es' | 'en';
-type HomeType = 'used' | 'new';
 type ThemeMode = 'light' | 'dark';
 
 const LANG_STORAGE_KEY = 'finanzas.lang';
@@ -30,93 +32,7 @@ const resolveTheme = (themeChoice: ThemeMode | null): ThemeMode => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
-type CcaaData = {
-  id: string;
-  name: { es: string; en: string };
-  itpPct: number;       // ITP for used homes (% of home price)
-  ajdPct: number;       // AJD for new homes (% of home price, on deed)
-  newHomeTaxPct: number; // IVA (10%) / IGIC (7%) / IPSI (0.5%)
-  newHomeTaxLabel: string;
-  avgIbiPct: number;    // Average effective IBI as % of market value (tipo × cadastral/market ratio)
-};
-
-// avgIbiPct: approximate effective IBI on market value per CCAA.
-// Actual IBI = tipo impositivo × valor catastral. Cadastral values are typically
-// 40-60% of market value and vary by municipality and last cadastral revision.
-// These averages are estimates to give a reasonable CCAA-specific default.
-const CCAA_LIST: CcaaData[] = [
-  { id: 'andalucia',     name: { es: 'Andalucía', en: 'Andalusia' },              itpPct: 7,    ajdPct: 1.2,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.45 },
-  { id: 'aragon',        name: { es: 'Aragón', en: 'Aragon' },                    itpPct: 8,    ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.40 },
-  { id: 'asturias',      name: { es: 'Principado de Asturias', en: 'Asturias' },  itpPct: 8,    ajdPct: 1.2,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.45 },
-  { id: 'baleares',      name: { es: 'Illes Balears', en: 'Balearic Islands' },   itpPct: 8,    ajdPct: 1.2,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.50 },
-  { id: 'canarias',      name: { es: 'Canarias', en: 'Canary Islands' },          itpPct: 6.5,  ajdPct: 0.75, newHomeTaxPct: 7,   newHomeTaxLabel: 'IGIC', avgIbiPct: 0.35 },
-  { id: 'cantabria',     name: { es: 'Cantabria', en: 'Cantabria' },              itpPct: 10,   ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.45 },
-  { id: 'castillaleon',  name: { es: 'Castilla y León', en: 'Castile and León' }, itpPct: 8,    ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.45 },
-  { id: 'castillamancha',name: { es: 'Castilla-La Mancha', en: 'Castilla-La Mancha' }, itpPct: 9, ajdPct: 1.5, newHomeTaxPct: 10, newHomeTaxLabel: 'IVA', avgIbiPct: 0.50 },
-  { id: 'cataluna',      name: { es: 'Cataluña', en: 'Catalonia' },               itpPct: 10,   ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.60 },
-  { id: 'valencia',      name: { es: 'Comunitat Valenciana', en: 'Valencian Community' }, itpPct: 10, ajdPct: 1.5, newHomeTaxPct: 10, newHomeTaxLabel: 'IVA', avgIbiPct: 0.55 },
-  { id: 'extremadura',   name: { es: 'Extremadura', en: 'Extremadura' },          itpPct: 8,    ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.50 },
-  { id: 'galicia',       name: { es: 'Galicia', en: 'Galicia' },                  itpPct: 8,    ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.40 },
-  { id: 'madrid',        name: { es: 'Comunidad de Madrid', en: 'Community of Madrid' }, itpPct: 6, ajdPct: 0.75, newHomeTaxPct: 10, newHomeTaxLabel: 'IVA', avgIbiPct: 0.40 },
-  { id: 'murcia',        name: { es: 'Región de Murcia', en: 'Region of Murcia' },itpPct: 8,    ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.50 },
-  { id: 'navarra',       name: { es: 'Comunidad Foral de Navarra', en: 'Navarre' },itpPct: 6,   ajdPct: 0.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.35 },
-  { id: 'paisvasco',     name: { es: 'País Vasco', en: 'Basque Country' },        itpPct: 4,    ajdPct: 0.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.30 },
-  { id: 'rioja',         name: { es: 'La Rioja', en: 'La Rioja' },                itpPct: 7,    ajdPct: 1.5,  newHomeTaxPct: 10,  newHomeTaxLabel: 'IVA', avgIbiPct: 0.45 },
-  { id: 'ceuta',         name: { es: 'Ceuta', en: 'Ceuta' },                      itpPct: 6,    ajdPct: 0.5,  newHomeTaxPct: 1,   newHomeTaxLabel: 'IPSI', avgIbiPct: 0.35 },
-  { id: 'melilla',       name: { es: 'Melilla', en: 'Melilla' },                  itpPct: 6,    ajdPct: 0.5,  newHomeTaxPct: 1,   newHomeTaxLabel: 'IPSI', avgIbiPct: 0.35 },
-];
-
-// Spanish savings tax base (Base del Ahorro) brackets - 2024
-const SAVINGS_TAX_BRACKETS = [
-  { limit: 6000,     rate: 0.19 },
-  { limit: 44000,    rate: 0.21 },  // 6,000 - 50,000
-  { limit: 150000,   rate: 0.23 },  // 50,000 - 200,000
-  { limit: 100000,   rate: 0.27 },  // 200,000 - 300,000
-  { limit: Infinity, rate: 0.28 },  // > 300,000
-];
-
-// ─── Financial Functions ────────────────────────────────────────
-
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-
-/** French amortization monthly payment */
-function pmt(monthlyRate: number, nMonths: number, principal: number): number {
-  if (nMonths <= 0 || principal <= 0) return 0;
-  if (monthlyRate === 0) return principal / nMonths;
-  return (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -nMonths));
-}
-
-/** Remaining mortgage balance at month k */
-function balanceAtMonth(principal: number, monthlyRate: number, nMonths: number, k: number): number {
-  if (k >= nMonths) return 0;
-  if (k <= 0) return principal;
-  if (monthlyRate === 0) return principal * (1 - k / nMonths);
-  return principal * (Math.pow(1 + monthlyRate, nMonths) - Math.pow(1 + monthlyRate, k))
-       / (Math.pow(1 + monthlyRate, nMonths) - 1);
-}
-
-/** Spanish savings tax (base del ahorro) - progressive 19%-28% */
-function calcSavingsTax(gain: number): number {
-  if (gain <= 0) return 0;
-  let tax = 0;
-  let remaining = gain;
-  for (const bracket of SAVINGS_TAX_BRACKETS) {
-    const taxable = Math.min(remaining, bracket.limit);
-    tax += taxable * bracket.rate;
-    remaining -= taxable;
-    if (remaining <= 0) break;
-  }
-  return tax;
-}
-
-/** Purchase tax: ITP (used) or IVA/IGIC/IPSI + AJD (new) */
-function calcPurchaseTax(homePrice: number, homeType: HomeType, ccaa: CcaaData): number {
-  if (homeType === 'used') {
-    return homePrice * ccaa.itpPct / 100;
-  }
-  // New home: IVA/IGIC/IPSI + AJD
-  return homePrice * (ccaa.newHomeTaxPct + ccaa.ajdPct) / 100;
-}
 
 function formatEUR(n: number, locale: string): string {
   return n.toLocaleString(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -127,162 +43,6 @@ function formatPct(n: number, locale: string, decimals = 2): string {
 }
 
 // ─── Simulation Engine ──────────────────────────────────────────
-
-type SimParams = {
-  homePrice: number;
-  downPaymentPct: number;
-  homeType: HomeType;
-  ccaa: CcaaData;
-  appreciationPct: number;
-  sellingCostPct: number;
-  tinPct: number;
-  termYears: number;
-  ibiPct: number;
-  maintenancePct: number;
-  communityMonthly: number;
-  insuranceAnnual: number;
-  notaryCostPct: number;
-  monthlyRent: number;
-  rentIncreasePct: number;
-  msciReturnPct: number;
-  reinvestmentExemption: boolean;
-};
-
-type YearData = {
-  year: number;
-  // Buy scenario
-  homeValue: number;
-  remainingMortgage: number;
-  totalMortgagePaid: number;
-  totalInterestPaid: number;
-  totalPrincipalPaid: number;
-  totalOwnershipCosts: number; // IBI + maintenance + community + insurance
-  // Exit: sell
-  salePrice: number;
-  sellingCosts: number;
-  capitalGainBuy: number;
-  capitalGainsTaxBuy: number;
-  grossProceedsBuy: number;
-  // Rent scenario
-  currentMonthlyRent: number;
-  totalRentPaid: number;
-  portfolioValue: number;
-  totalContributions: number;
-  portfolioGain: number;
-  capitalGainsTaxRent: number;
-  netPortfolioAfterTax: number;
-  // Comparison
-  buyAdvantage: number;
-  // Monthly costs at this year
-  monthlyBuyCost: number;
-};
-
-function simulate(params: SimParams): YearData[] {
-  const {
-    homePrice, downPaymentPct, homeType, ccaa, appreciationPct, sellingCostPct,
-    tinPct, termYears, ibiPct, maintenancePct, communityMonthly, insuranceAnnual,
-    notaryCostPct, monthlyRent, rentIncreasePct, msciReturnPct, reinvestmentExemption,
-  } = params;
-
-  const downPayment = homePrice * downPaymentPct / 100;
-  const loanAmount = homePrice - downPayment;
-  const monthlyRate = tinPct / 100 / 12;
-  const totalMonths = termYears * 12;
-  const monthlyMortgage = pmt(monthlyRate, totalMonths, loanAmount);
-  const monthlyMsci = Math.pow(1 + msciReturnPct / 100, 1 / 12) - 1;
-
-  const purchaseTax = calcPurchaseTax(homePrice, homeType, ccaa);
-  const notaryCost = homePrice * notaryCostPct / 100;
-  const totalUpfront = downPayment + purchaseTax + notaryCost;
-
-  // Rent scenario: invest everything that would go to upfront costs
-  let portfolio = totalUpfront;
-  let totalContributions = totalUpfront;
-  let totalRentPaid = 0;
-  let totalMortgagePaid = 0;
-  let totalInterestPaid = 0;
-  let totalOwnershipCosts = 0;
-  let currentBalance = loanAmount;
-
-  const results: YearData[] = [];
-
-  for (let year = 1; year <= termYears; year++) {
-    const homeValueThisYear = homePrice * Math.pow(1 + appreciationPct / 100, year);
-    const homeValuePrevYear = homePrice * Math.pow(1 + appreciationPct / 100, year - 1);
-
-    // Monthly costs for this year (IBI and maintenance scale with home value)
-    const monthlyIbi = homeValuePrevYear * (ibiPct / 100) / 12;
-    const monthlyMaint = homeValuePrevYear * (maintenancePct / 100) / 12;
-    const monthlyIns = insuranceAnnual / 12;
-    const currentRent = monthlyRent * Math.pow(1 + rentIncreasePct / 100, year - 1);
-
-    for (let m = 0; m < 12; m++) {
-      // Mortgage
-      const interestPortion = currentBalance * monthlyRate;
-      const principalPortion = Math.min(monthlyMortgage - interestPortion, currentBalance);
-      currentBalance = Math.max(0, currentBalance - principalPortion);
-
-      totalMortgagePaid += monthlyMortgage;
-      totalInterestPaid += interestPortion;
-      totalOwnershipCosts += monthlyIbi + monthlyMaint + communityMonthly + monthlyIns;
-
-      // Total monthly buy cost
-      const totalMonthlyBuy = monthlyMortgage + monthlyIbi + monthlyMaint + communityMonthly + monthlyIns;
-
-      // Rent scenario
-      totalRentPaid += currentRent;
-      const monthlySavings = totalMonthlyBuy - currentRent;
-
-      // Grow portfolio, then add/withdraw savings
-      portfolio = portfolio * (1 + monthlyMsci) + monthlySavings;
-      totalContributions += monthlySavings;
-    }
-
-    // End of year: calculate exit scenarios
-    // Spanish capital gain: valor transmisión - valor adquisición
-    // Valor adquisición = homePrice + purchaseTax + notaryCost (fiscal deductible costs)
-    const salePrice = homeValueThisYear;
-    const sellingCosts = salePrice * sellingCostPct / 100;
-    const transmissionValue = salePrice - sellingCosts;
-    const acquisitionValue = homePrice + purchaseTax + notaryCost;
-    const capitalGainBuy = Math.max(0, transmissionValue - acquisitionValue);
-    const capitalGainsTaxBuy = reinvestmentExemption ? 0 : calcSavingsTax(capitalGainBuy);
-    const grossProceedsBuy = salePrice - sellingCosts - currentBalance - capitalGainsTaxBuy;
-
-    // Rent exit
-    const portfolioGain = Math.max(0, portfolio - Math.max(0, totalContributions));
-    const capitalGainsTaxRent = calcSavingsTax(portfolioGain);
-    const netPortfolioAfterTax = portfolio - capitalGainsTaxRent;
-
-    const monthlyBuyCost = monthlyMortgage + monthlyIbi + monthlyMaint + communityMonthly + monthlyIns;
-
-    results.push({
-      year,
-      homeValue: homeValueThisYear,
-      remainingMortgage: currentBalance,
-      totalMortgagePaid,
-      totalInterestPaid,
-      totalPrincipalPaid: totalMortgagePaid - totalInterestPaid,
-      totalOwnershipCosts,
-      salePrice,
-      sellingCosts,
-      capitalGainBuy,
-      capitalGainsTaxBuy,
-      grossProceedsBuy,
-      currentMonthlyRent: currentRent,
-      totalRentPaid,
-      portfolioValue: portfolio,
-      totalContributions,
-      portfolioGain,
-      capitalGainsTaxRent,
-      netPortfolioAfterTax,
-      buyAdvantage: grossProceedsBuy - netPortfolioAfterTax,
-      monthlyBuyCost,
-    });
-  }
-
-  return results;
-}
 
 // ─── i18n ───────────────────────────────────────────────────────
 
@@ -306,7 +66,7 @@ const TEXTS = {
     ccaa: 'Comunidad Autónoma',
     appreciation: 'Revalorización anual',
     sellingCosts: 'Gastos de venta',
-    sellingCostsInfo: 'Comisión de agencia inmobiliaria + gastos de cancelación registral. En España suele ser 3-5%.',
+    sellingCostsInfo: 'Gastos pagados por el vendedor, como la comisión de agencia. Se aplican sobre el precio de venta.',
     // Mortgage
     mortgageTitle: 'Hipoteca',
     tin: 'Tipo de interés (TIN)',
@@ -322,18 +82,21 @@ const TEXTS = {
     monthlyRent: 'Alquiler mensual',
     rentIncrease: 'Subida anual del alquiler',
     msciReturn: 'Rentabilidad MSCI World',
-    msciInfo: 'Rendimiento medio anual bruto del MSCI World. Histórico a largo plazo ~8-9% nominal. Se usa 7% como estimación conservadora.',
+    msciInfo: 'Rentabilidad nominal anual supuesta para la inversión. Introduce el rendimiento esperado después de comisiones y antes de IRPF.',
     // Tax
     taxTitle: 'Impuestos de Compra',
     purchaseTax: 'Impuesto de compra',
+    fiscalValue: 'Valor fiscal del inmueble (€)',
+    fiscalValueInfo: 'Opcional. Introduce el valor de referencia u otro valor fiscal aplicable si supera el precio. Afecta al ITP o AJD.',
+    saleGainExempt: 'Ganancia de la vivienda exenta por reinversión total.',
     purchaseTaxUsedLabel: 'ITP',
     notaryCost: 'Notaría, registro, gestoría',
-    notaryCostInfo: 'Gastos de notaría, registro de la propiedad y gestoría. Suelen ser un 1.5-2.5% del precio.',
+    notaryCostInfo: 'Introduce el coste estimado de notaría, registro y gestoría de la compra como porcentaje del precio.',
     totalUpfront: 'Coste total inicial',
     totalUpfrontInfo: 'Entrada + impuestos + notaría. Todo el dinero necesario para comprar.',
     reinvestment: 'Exención por reinversión',
-    reinvestmentInfo: 'Si vendes tu vivienda habitual y compras otra en un plazo de 2 años, la plusvalía está exenta de impuestos. Es uno de los mayores beneficios fiscales de la compra.',
-    reinvestmentYes: 'Sí (exenta plusvalía)',
+    reinvestmentInfo: 'Actívalo si cumples los requisitos y reinviertes todo el importe de la venta computable, tras restar el principal pendiente. En régimen común se permite reinvertir en los dos años anteriores o posteriores a la venta. El cálculo aplica la regla general de tres años de ocupación.',
+    reinvestmentYes: 'Sí, reinversión total',
     reinvestmentNo: 'No',
     // Summary
     summaryMonthly: 'Cuota mensual',
@@ -341,7 +104,7 @@ const TEXTS = {
     summaryTotalInterest: 'Intereses totales',
     summaryHomeValue: 'Valor vivienda',
     summaryNetEquity: 'Patrimonio neto',
-    summaryNetEquityInfo: 'Valor de la vivienda menos hipoteca pendiente, al final del plazo.',
+    summaryNetEquityInfo: 'Importe neto tras vender la vivienda, cancelar la hipoteca y liquidar la inversión acumulada al comprar.',
     atYear: 'al año',
     // Chart
     chartTitle: 'Estrategia de Salida',
@@ -358,7 +121,7 @@ const TEXTS = {
     salePrice: 'Precio de venta',
     sellingCostsLabel: 'Gastos de venta',
     loanPayoff: 'Hipoteca pendiente',
-    capGainsTaxBuy: 'Plusvalía (impuesto)',
+    capGainsTaxBuy: 'IRPF sobre venta e inversión',
     grossProceeds: 'Patrimonio neto (compra)',
     downPaymentOut: 'Entrada (desembolso)',
     totalInterestPaid: 'Intereses pagados',
@@ -367,7 +130,7 @@ const TEXTS = {
     initialInvestment: 'Inversión inicial (MSCI)',
     initialInvestmentInfo: 'Entrada + impuestos + notaría: el dinero que no gastas en comprar y que inviertes en MSCI World.',
     monthlySavings: 'Ahorro mensual invertido',
-    monthlySavingsInfo: 'Diferencia entre el coste mensual de comprar y el alquiler. Se invierte mensualmente en MSCI World.',
+    monthlySavingsInfo: 'Si el alquiler cuesta menos, se invierte la diferencia. Si comprar cuesta menos, la diferencia se invierte en el escenario de compra.',
     portfolioValue: 'Valor del portfolio',
     totalRentPaid: 'Alquiler total pagado',
     capGainsTaxRent: 'Plusvalía MSCI (impuesto)',
@@ -377,24 +140,11 @@ const TEXTS = {
     // Notes
     notesTitle: 'Notas',
     notes: [
-      'Los impuestos sobre plusvalías se calculan según la base del ahorro española: 19% (0-6K), 21% (6-50K), 23% (50-200K), 27% (200-300K), 28% (>300K).',
-      'La exención por reinversión en vivienda habitual aplica si compras otra vivienda habitual en 2 años tras la venta.',
-      'En España no existe deducción por intereses hipotecarios para compras posteriores a enero de 2013.',
-      'El IBI se basa en el valor catastral (generalmente inferior al valor de mercado). El % indicado es una aproximación sobre el valor de mercado.',
-      'Los tipos de ITP y AJD son los generales de cada CCAA. Pueden existir tipos reducidos para menores de 35 años, familias numerosas, etc.',
-      'La rentabilidad del MSCI World es nominal (antes de inflación). Para una estimación real, restar ~2% de inflación.',
-      'No se incluye la plusvalía municipal por la complejidad de su cálculo (depende del municipio y el valor catastral del suelo).',
-      'Esta herramienta es orientativa. Consulta con un asesor fiscal para tu caso concreto.',
-    ],
-    notesEn: [
-      'Capital gains taxes follow Spanish savings tax base: 19% (0-6K), 21% (6-50K), 23% (50-200K), 27% (200-300K), 28% (>300K).',
-      'Primary residence reinvestment exemption applies if you purchase another primary residence within 2 years of selling.',
-      'In Spain, mortgage interest deductions were eliminated for purchases after January 2013.',
-      'IBI (property tax) is based on cadastral value (typically lower than market value). The % shown is an approximation on market value.',
-      'ITP and AJD rates are the general rates for each region. Reduced rates may exist for buyers under 35, large families, etc.',
-      'MSCI World returns are nominal (before inflation). For real returns, subtract ~2% for inflation.',
-      'Municipal capital gains tax (plusvalía municipal) is not included due to its complex, municipality-dependent calculation.',
-      'This tool is for informational purposes only. Consult a tax advisor for your specific situation.',
+      'Se aplican las escalas del ahorro de 2026 de régimen común (19–30 %), Navarra o País Vasco, según la ubicación de la vivienda. El modelo supone que tu residencia fiscal coincide con ella y liquida las inversiones y la vivienda al salir.',
+      'La exención por reinversión es opcional, solo simula reinversión total y se aplica desde el tercer año. Se mantienen los tipos fiscales de 2026 durante toda la proyección.',
+      'A igual presupuesto, la opción con menor coste mensual invierte la diferencia. El alquiler también invierte la entrada y los gastos de compra que evita.',
+      'Los impuestos de compra usan los tipos generales de 2026. El IBI es una estimación editable sobre el valor de mercado. Los tipos reducidos y las deducciones personales pueden alterar el resultado.',
+      'La rentabilidad, la revalorización y el crecimiento del alquiler son supuestos nominales. No se incluye la plusvalía municipal.',
     ],
     years: 'años',
     monthlyBuyCostLabel: 'Coste mensual compra',
@@ -418,7 +168,7 @@ const TEXTS = {
     ccaa: 'Region (CCAA)',
     appreciation: 'Annual appreciation',
     sellingCosts: 'Selling costs',
-    sellingCostsInfo: 'Real estate agency commission + registry cancellation. In Spain typically 3-5%.',
+    sellingCostsInfo: 'Seller costs such as agent fees. Applied to the sale price.',
     mortgageTitle: 'Mortgage',
     tin: 'Interest rate (TIN)',
     term: 'Term',
@@ -432,24 +182,27 @@ const TEXTS = {
     monthlyRent: 'Monthly rent',
     rentIncrease: 'Annual rent increase',
     msciReturn: 'MSCI World return',
-    msciInfo: 'Average gross annual return of MSCI World. Historical long-term ~8-9% nominal. Using 7% as a conservative estimate.',
+    msciInfo: 'Assumed nominal annual return. Enter your expected return after fees and before income tax.',
     taxTitle: 'Purchase Taxes',
     purchaseTax: 'Purchase tax',
+    fiscalValue: 'Property tax valuation (€)',
+    fiscalValueInfo: 'Optional. Enter the applicable tax valuation if it exceeds the purchase price. It affects transfer tax or stamp duty.',
+    saleGainExempt: 'The gain on the home is exempt under full reinvestment.',
     purchaseTaxUsedLabel: 'ITP',
     notaryCost: 'Notary, registry, agency',
-    notaryCostInfo: 'Notary, property registry and agency costs. Typically 1.5-2.5% of the price.',
+    notaryCostInfo: 'Enter estimated notary, registration and administration costs as a percentage of the purchase price.',
     totalUpfront: 'Total upfront cost',
     totalUpfrontInfo: 'Down payment + taxes + notary. All cash needed to buy.',
     reinvestment: 'Reinvestment exemption',
-    reinvestmentInfo: 'If you sell your primary residence and buy another within 2 years, capital gains are tax-exempt. One of the biggest tax advantages of buying in Spain.',
-    reinvestmentYes: 'Yes (gains exempt)',
+    reinvestmentInfo: 'Enable if you qualify and reinvest all eligible proceeds after repaying the outstanding principal. Under the common regime, the window is two years either side of the sale. The simulation assumes the usual three-year occupancy rule.',
+    reinvestmentYes: 'Yes, full reinvestment',
     reinvestmentNo: 'No',
     summaryMonthly: 'Monthly payment',
     summaryMonthlyInfo: 'Mortgage payment only (principal + interest).',
     summaryTotalInterest: 'Total interest',
     summaryHomeValue: 'Home value',
     summaryNetEquity: 'Net equity',
-    summaryNetEquityInfo: 'Home value minus remaining mortgage at term end.',
+    summaryNetEquityInfo: 'Net proceeds after selling the home, repaying the mortgage and liquidating the buyer’s investments.',
     atYear: 'at year',
     chartTitle: 'Exit Strategy',
     chartBuyLine: 'Buy & sell',
@@ -464,8 +217,8 @@ const TEXTS = {
     salePrice: 'Sale price',
     sellingCostsLabel: 'Selling costs',
     loanPayoff: 'Loan payoff',
-    capGainsTaxBuy: 'Capital gains tax',
-    grossProceeds: 'Net wealth (buy)',
+    capGainsTaxBuy: 'Tax on home sale and investments',
+    grossProceeds: 'Net worth (buying)',
     downPaymentOut: 'Down payment (out)',
     totalInterestPaid: 'Interest paid',
     totalOwnership: 'IBI + maint. + HOA + insurance',
@@ -473,7 +226,7 @@ const TEXTS = {
     initialInvestment: 'Initial investment (MSCI)',
     initialInvestmentInfo: 'Down payment + taxes + notary: the money you don\'t spend on buying, invested in MSCI World.',
     monthlySavings: 'Monthly savings invested',
-    monthlySavingsInfo: 'Difference between monthly buy cost and rent. Invested monthly in MSCI World.',
+    monthlySavingsInfo: 'If renting costs less, the renter invests the difference. If buying costs less, the buyer invests the difference.',
     portfolioValue: 'Portfolio value',
     totalRentPaid: 'Total rent paid',
     capGainsTaxRent: 'MSCI capital gains tax',
@@ -482,16 +235,12 @@ const TEXTS = {
     rentAdvantage: 'Renting Wins',
     notesTitle: 'Notes',
     notes: [
-      'Capital gains taxes follow Spanish savings tax base: 19% (0-6K), 21% (6-50K), 23% (50-200K), 27% (200-300K), 28% (>300K).',
-      'Primary residence reinvestment exemption applies if you purchase another primary residence within 2 years of selling.',
-      'In Spain, mortgage interest deductions were eliminated for purchases after January 2013.',
-      'IBI (property tax) is based on cadastral value (typically lower than market value). The % shown is an approximation on market value.',
-      'ITP and AJD rates are the general rates for each region. Reduced rates may exist for buyers under 35, large families, etc.',
-      'MSCI World returns are nominal (before inflation). For real returns, subtract ~2% for inflation.',
-      'Municipal capital gains tax (plusvalia municipal) is not included due to its complex, municipality-dependent calculation.',
-      'This tool is for informational purposes only. Consult a tax advisor for your specific situation.',
-    ] as string[],
-    notesEn: [] as string[],
+      'The simulation uses the 2026 savings tax scales for the common regime (19–30%), Navarre or the Basque Country. It assumes tax residence in the same region as the property, and liquidates investments and the property at exit.',
+      'The optional exemption models full reinvestment only and applies from year three. The projection holds 2026 tax rates constant.',
+      'With the same budget, the cheaper option invests the monthly difference. The renter also invests the down payment and purchase costs avoided.',
+      'Purchase tax uses 2026 standard rates. Property tax is an editable estimate based on market value. Reduced rates and individual relief can change the result.',
+      'Investment returns, property appreciation and rent growth are nominal assumptions. Municipal capital gains tax is excluded.',
+    ],
     years: 'yrs',
     monthlyBuyCostLabel: 'Monthly buy cost',
     monthlyRentLabel: 'Monthly rent',
@@ -653,6 +402,7 @@ export default function App() {
   // ─── Input State ────────────────────────────────────────────
   const [homePrice, setHomePrice] = useState(250000);
   const [downPaymentPct, setDownPaymentPct] = useState(20);
+  const [fiscalValue, setFiscalValue] = useState(0);
   const [homeType, setHomeType] = useState<HomeType>('used');
   const [ccaaId, setCcaaId] = useState('cataluna');
   const [appreciationPct, setAppreciationPct] = useState(3.0);
@@ -670,7 +420,7 @@ export default function App() {
   const [rentIncreasePct, setRentIncreasePct] = useState(2.5);
   const [msciReturnPct, setMsciReturnPct] = useState(7.0);
 
-  const [reinvestmentExemption, setReinvestmentExemption] = useState(true);
+  const [reinvestmentExemption, setReinvestmentExemption] = useState(false);
   const [exitYear, setExitYear] = useState(10);
   const [shareUrl, setShareUrl] = useState('');
   const [shareCopied, setShareCopied] = useState(false);
@@ -698,10 +448,10 @@ export default function App() {
       if (typeof d.dp === 'number') setDownPaymentPct(clamp(d.dp, 5, 100));
       if (d.ht === 'new' || d.ht === 'used') setHomeType(d.ht);
       if (typeof d.cc === 'string' && CCAA_LIST.some(c => c.id === d.cc)) setCcaaId(d.cc);
-      if (typeof d.ap === 'number') setAppreciationPct(clamp(d.ap, 0, 10));
+      if (typeof d.ap === 'number') setAppreciationPct(clamp(d.ap, -10, 10));
       if (typeof d.sc === 'number') setSellingCostPct(clamp(d.sc, 0, 10));
       if (typeof d.tin === 'number') setTinPct(clamp(d.tin, 0.5, 8));
-      if (typeof d.ty === 'number') setTermYears(clamp(d.ty, 5, 40));
+      if (typeof d.ty === 'number') setTermYears(clamp(Math.round(d.ty), 5, 40));
       if (typeof d.ibi === 'number') setIbiPct(clamp(d.ibi, 0, 2));
       if (typeof d.mp === 'number') setMaintenancePct(clamp(d.mp, 0, 3));
       if (typeof d.cm === 'number') setCommunityMonthly(clamp(d.cm, 0, 2000));
@@ -709,15 +459,16 @@ export default function App() {
       if (typeof d.nc === 'number') setNotaryCostPct(clamp(d.nc, 0, 10));
       if (typeof d.mr === 'number') setMonthlyRent(clamp(d.mr, 0, 20000));
       if (typeof d.ri === 'number') setRentIncreasePct(clamp(d.ri, 0, 10));
-      if (typeof d.ms === 'number') setMsciReturnPct(clamp(d.ms, 0, 15));
+      if (typeof d.ms === 'number') setMsciReturnPct(clamp(d.ms, -15, 15));
       if (typeof d.re === 'boolean') setReinvestmentExemption(d.re);
-      if (typeof d.ey === 'number') setExitYear(clamp(d.ey, 1, 40));
+      if (typeof d.ey === 'number') setExitYear(clamp(Math.round(d.ey), 1, 40));
+      if (typeof d.fv === 'number') setFiscalValue(clamp(d.fv, 0, 50_000_000));
     } catch { /* ignore invalid share data */ }
   }, []);
 
   const onShare = async () => {
     const payload = btoa(JSON.stringify({
-      hp: homePrice, dp: downPaymentPct, ht: homeType, cc: ccaaId,
+      hp: homePrice, fv: fiscalValue, dp: downPaymentPct, ht: homeType, cc: ccaaId,
       ap: appreciationPct, sc: sellingCostPct, tin: tinPct, ty: termYears,
       ibi: ibiPct, mp: maintenancePct, cm: communityMonthly, ia: insuranceAnnual,
       nc: notaryCostPct, mr: monthlyRent, ri: rentIncreasePct, ms: msciReturnPct,
@@ -739,27 +490,25 @@ export default function App() {
   // ─── Derived Values ─────────────────────────────────────────
   const downPayment = homePrice * downPaymentPct / 100;
   const loanAmount = homePrice - downPayment;
-  const purchaseTax = useMemo(() => calcPurchaseTax(homePrice, homeType, ccaa), [homePrice, homeType, ccaa]);
+  const taxes = calcPurchaseTax(homePrice, homeType, ccaa, fiscalValue);
+  const purchaseTax = taxes.total;
   const notaryCost = homePrice * notaryCostPct / 100;
   const totalUpfront = downPayment + purchaseTax + notaryCost;
-  const monthlyMortgage = useMemo(() => pmt(tinPct / 100 / 12, termYears * 12, loanAmount), [tinPct, termYears, loanAmount]);
+  const monthlyMortgage = useMemo(() => monthlyPayment(loanAmount, tinPct / 1200, termYears * 12), [tinPct, termYears, loanAmount]);
 
-  const purchaseTaxLabel = useMemo(() => {
-    if (homeType === 'used') return 'ITP';
-    return ccaa.newHomeTaxLabel + ' + AJD';
-  }, [homeType, ccaa]);
-
-  const purchaseTaxDetail = useMemo(() => {
-    if (homeType === 'used') return `${ccaa.itpPct}%`;
-    return `${ccaa.newHomeTaxPct}% + ${ccaa.ajdPct}%`;
-  }, [homeType, ccaa]);
+  const purchaseTaxLabel = homeType === 'used' ? t.purchaseTaxUsedLabel
+    : ccaa.newHomeTaxLabel + (taxes.deedRate ? ' + AJD' : '');
+  const rateLabel = (rate: number) => formatPct(rate / 100, locale);
+  const purchaseTaxDetail = homeType === 'new' && taxes.deedRate > 0
+    ? rateLabel(taxes.transactionRate) + ' + ' + rateLabel(taxes.deedRate)
+    : rateLabel(taxes.transactionRate);
 
   // ─── Simulation ─────────────────────────────────────────────
   const yearlyData = useMemo(() => simulate({
-    homePrice, downPaymentPct, homeType, ccaa, appreciationPct, sellingCostPct,
+    homePrice, fiscalValue, downPaymentPct, homeType, ccaa, appreciationPct, sellingCostPct,
     tinPct, termYears, ibiPct, maintenancePct, communityMonthly, insuranceAnnual,
     notaryCostPct, monthlyRent, rentIncreasePct, msciReturnPct, reinvestmentExemption,
-  }), [homePrice, downPaymentPct, homeType, ccaa, appreciationPct, sellingCostPct,
+  }), [homePrice, fiscalValue, downPaymentPct, homeType, ccaa, appreciationPct, sellingCostPct,
     tinPct, termYears, ibiPct, maintenancePct, communityMonthly, insuranceAnnual,
     notaryCostPct, monthlyRent, rentIncreasePct, msciReturnPct, reinvestmentExemption]);
 
@@ -775,7 +524,7 @@ export default function App() {
   // Chart data
   const chartData = useMemo(() => yearlyData.map(d => ({
     year: d.year,
-    buy: Math.round(d.grossProceedsBuy),
+    buy: Math.round(d.netWorthBuy),
     rent: Math.round(d.netPortfolioAfterTax),
   })), [yearlyData]);
 
@@ -900,6 +649,14 @@ export default function App() {
                 </div>
               </div>
               <div>
+                <label htmlFor="fiscal-value" className="block text-sm font-medium mb-1">
+                  {t.fiscalValue} <InfoTip content={t.fiscalValueInfo} />
+                </label>
+                <input id="fiscal-value" type="number" min={0} max={50_000_000} step={1000}
+                  className="w-full border rounded-xl p-2" value={fiscalValue || ''}
+                  onChange={event => setFiscalValue(clamp(Number(event.target.value) || 0, 0, 50_000_000))} />
+              </div>
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t.downPayment}</label>
                 <div className="flex items-center gap-2">
                   <input type="range" className="flex-1 accent-cyan-600" min={5} max={100} step={1} value={downPaymentPct}
@@ -933,7 +690,7 @@ export default function App() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t.appreciation}</label>
                 <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0} max={10} step={0.5} value={appreciationPct}
+                  <input type="range" className="flex-1 accent-cyan-600" min={-10} max={10} step={0.5} value={appreciationPct}
                     onChange={e => setAppreciationPct(Number(e.target.value))} />
                   <span className="text-sm font-medium w-12 text-right">{appreciationPct.toFixed(1)}%</span>
                 </div>
@@ -1035,7 +792,7 @@ export default function App() {
                   <InfoTip content={t.msciInfo} />
                 </label>
                 <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0} max={15} step={0.5} value={msciReturnPct}
+                  <input type="range" className="flex-1 accent-cyan-600" min={-15} max={15} step={0.5} value={msciReturnPct}
                     onChange={e => setMsciReturnPct(Number(e.target.value))} />
                   <span className="text-sm font-medium w-14 text-right">{msciReturnPct.toFixed(1)}%</span>
                 </div>
@@ -1115,7 +872,7 @@ export default function App() {
                   {t.summaryNetEquity} ({termYears}{lang === 'es' ? 'a' : 'y'})
                   <InfoTip content={t.summaryNetEquityInfo} side="bottom" />
                 </p>
-                <p className="text-xl font-bold text-cyan-700">{formatEUR(finalData.homeValue - finalData.remainingMortgage, locale)}</p>
+                <p className="text-xl font-bold text-cyan-700">{formatEUR(finalData.netWorthBuy, locale)}</p>
               </div>
             </div>
           )}
@@ -1171,13 +928,17 @@ export default function App() {
                     <Row label={t.salePrice} value={formatEUR(exitData.salePrice, locale)} />
                     <Row label={t.sellingCostsLabel} value={`-${formatEUR(exitData.sellingCosts, locale)}`} dim />
                     <Row label={t.loanPayoff} value={`-${formatEUR(exitData.remainingMortgage, locale)}`} dim />
-                    <Row label={t.capGainsTaxBuy}
-                      value={reinvestmentExemption ? (lang === 'es' ? 'Exenta' : 'Exempt') : `-${formatEUR(exitData.capitalGainsTaxBuy, locale)}`}
-                      dim={!reinvestmentExemption}
-                      highlight={reinvestmentExemption ? 'green' : undefined} />
+                    {exitData.buyerPortfolio > 0 && (
+                      <>
+                        <Row label={t.monthlySavings} value={`${formatEUR(Math.max(0, exitData.currentMonthlyRent - exitData.monthlyBuyCost), locale)}/m`} />
+                        <Row label={t.portfolioValue} value={formatEUR(exitData.buyerPortfolio, locale)} />
+                      </>
+                    )}
+                    <Row label={t.capGainsTaxBuy} value={formatEUR(exitData.buyTax ? -exitData.buyTax : 0, locale)} dim />
+                    {exitData.fullReinvestment && <p className="text-xs text-gray-500">{t.saleGainExempt}</p>}
                     <hr className="border-gray-200" />
-                    <Row label={t.grossProceeds} value={formatEUR(exitData.grossProceedsBuy, locale)} bold
-                      highlight={exitData.grossProceedsBuy >= 0 ? 'green' : 'red'} />
+                    <Row label={t.grossProceeds} value={formatEUR(exitData.netWorthBuy, locale)} bold
+                      highlight={exitData.netWorthBuy >= 0 ? 'green' : 'red'} />
                     <hr className="border-gray-200" />
                     <p className="text-xs text-gray-500 font-medium mt-1">{lang === 'es' ? 'Costes acumulados' : 'Cumulative costs'}</p>
                     <Row label={t.downPaymentOut} value={formatEUR(downPayment, locale)} dim small />
@@ -1194,8 +955,7 @@ export default function App() {
                     <Row label={<span className="inline-flex items-center gap-1">{t.initialInvestment}<InfoTip content={t.initialInvestmentInfo} /></span>}
                       value={formatEUR(totalUpfront, locale)} />
                     <Row label={<span className="inline-flex items-center gap-1">{t.monthlySavings}<InfoTip content={t.monthlySavingsInfo} /></span>}
-                      value={`${formatEUR(exitData.monthlyBuyCost - exitData.currentMonthlyRent, locale)}/m`}
-                      highlight={(exitData.monthlyBuyCost - exitData.currentMonthlyRent) >= 0 ? 'green' : 'red'} />
+                      value={`${formatEUR(Math.max(0, exitData.monthlyBuyCost - exitData.currentMonthlyRent), locale)}/m`} />
                     <Row label={t.portfolioValue} value={formatEUR(exitData.portfolioValue, locale)} />
                     <Row label={t.totalRentPaid} value={formatEUR(exitData.totalRentPaid, locale)} dim />
                     <Row label={t.capGainsTaxRent} value={`-${formatEUR(exitData.capitalGainsTaxRent, locale)}`} dim />
@@ -1219,7 +979,7 @@ export default function App() {
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
                     <p className="comparison-dark-label text-xs text-gray-500">{t.grossProceeds}</p>
-                    <p className="font-bold text-cyan-700">{formatEUR(exitData.grossProceedsBuy, locale)}</p>
+                    <p className="font-bold text-cyan-700">{formatEUR(exitData.netWorthBuy, locale)}</p>
                   </div>
                   <div>
                     <p className="comparison-dark-label text-xs text-gray-500 mb-1">{lang === 'es' ? 'Diferencia' : 'Difference'}</p>
@@ -1240,9 +1000,10 @@ export default function App() {
           <div className="text-xs text-gray-600 leading-relaxed">
             <p className="mb-1 font-medium">{t.notesTitle}</p>
             <ul className="list-disc ml-5 space-y-1">
-              {(notesArr as readonly string[]).map((note, i) => (
+              {notesArr.map((note, i) => (
                 <li key={i}>{note}</li>
               ))}
+              <li><a className="underline" href="https://www.hacienda.gob.es/es-ES/Areas%20Tematicas/Financiacion%20Autonomica/Paginas/Tributacion-Autonomica-2026.aspx">{lang === 'es' ? 'Hacienda: tributación autonómica 2026' : 'Spanish Treasury: 2026 regional taxes'}</a></li>
             </ul>
           </div>
 

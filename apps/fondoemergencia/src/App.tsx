@@ -1,14 +1,9 @@
+import { computeRecommendedMonths, emergencyFundTarget } from "./calculations";
+import type { EmploymentStatus, HouseholdType } from "./calculations";
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 type ThemeMode = 'light' | 'dark';
 type Lang = 'es' | 'en';
-type HouseholdType = 'solo' | 'familia';
-type EmploymentStatus =
-  | 'funcionario'
-  | 'cuenta_ajena_con_paro'
-  | 'cuenta_ajena_sin_paro'
-  | 'autonomo_sin_paro';
-
 const THEME_STORAGE_KEY = 'finanzas.theme';
 const LANG_STORAGE_KEY = 'finanzas.lang';
 
@@ -40,10 +35,10 @@ const texts = {
     shareCopied: 'Link copiado',
     shareReady: 'Listo para compartir',
     subtitle:
-      'Calcula cuánto dinero deberías tener para cubrir tus gastos esenciales si te quedas sin ingresos. La recomendación general suele estar entre 6 y 12 meses, pero puede variar según estabilidad laboral y situación familiar.',
+      'Calcula cuántos meses de gastos esenciales cubriría tu fondo de emergencia. La referencia general es de 3 a 6 meses y el objetivo puede subir si tus ingresos son inestables o tienes personas a cargo.',
     householdTitle: 'Perfil del hogar',
     forWhom: '¿Para quién es?',
-    onlyMe: 'Solo yo',
+    onlyMe: 'Un adulto',
     withFamily: 'Yo y mi familia',
     incomeCount: 'Número de ingresos',
     incomeCountInfo:
@@ -67,16 +62,16 @@ const texts = {
     targetTitle: 'Objetivo del fondo',
     recommendedMonths: 'Meses recomendados',
     recommendedByProfile:
-      'Calculado según estabilidad laboral, meses de paro estimados, tipo de hogar, deudas e ingresos.',
+      'Estimación a partir de la estabilidad laboral, la duración de la prestación, las personas a cargo y el peso de vivienda y deuda.',
     monthsToCover: 'Meses a cubrir',
     useRecommended: 'Usar recomendado',
     emergencyFundTitle: 'Fondo de Emergencia',
     recommendationsTitle: 'Recomendaciones',
     recommendationsList: [
-      'Como referencia general, suele recomendarse entre 6 y 12 meses de gastos esenciales.',
-      'Si tu perfil es estable (por ejemplo, funcionario o con buena cobertura por desempleo), el objetivo puede ser menor.',
+      'Finanzas para Todos usa como referencia de 3 a 6 meses de gastos esenciales.',
+      'La duración estimada del paro ajusta el objetivo, que sigue cubriendo el gasto esencial completo.',
       'Mantén una parte del fondo disponible de inmediato para usar de un momento a otro.',
-      'El resto puedes tenerlo en activos líquidos, como cuentas de ahorro y fondos de inversión.',
+      'Mantén el dinero en productos líquidos y de bajo riesgo, como cuentas de ahorro de disponibilidad inmediata.',
     ],
     referralTitle:
       'Si no tienes cuenta de ahorro en MyInvestor, puedes crearla usando el enlace de referido; así nos ayudas a crecer y te llevas 25€:',
@@ -96,10 +91,10 @@ const texts = {
     shareCopied: 'Link copied',
     shareReady: 'Ready to share',
     subtitle:
-      'Estimate how much money you should keep to cover essential expenses if your income stops. The general recommendation is usually between 6 and 12 months, but it changes based on job stability and family situation.',
+      'Estimate how much to set aside for essential expenses. The general benchmark is 3 to 6 months, and the target may be higher if your income is unstable or you have dependants.',
     householdTitle: 'Household profile',
     forWhom: 'Who is this for?',
-    onlyMe: 'Only me',
+    onlyMe: 'One adult',
     withFamily: 'Me and my family',
     incomeCount: 'Number of income sources',
     incomeCountInfo:
@@ -123,16 +118,16 @@ const texts = {
     targetTitle: 'Fund target',
     recommendedMonths: 'Recommended months',
     recommendedByProfile:
-      'Calculated from job stability, estimated unemployment coverage, household profile, debt load and income sources.',
+      'Estimate based on job stability, benefit duration, dependants, and the share of expenses spent on housing and debt.',
     monthsToCover: 'Months to cover',
     useRecommended: 'Use recommended',
     emergencyFundTitle: 'Emergency Fund',
     recommendationsTitle: 'Recommendations',
     recommendationsList: [
-      'As a general benchmark, people often target between 6 and 12 months of essential expenses.',
-      'For stable profiles (for example, public employees or people with strong unemployment coverage), the target can be lower.',
+      'Finanzas para Todos uses 3 to 6 months of essential expenses as a general benchmark.',
+      'Estimated benefit duration adjusts the target, which still covers all essential spending.',
       'Keep part of the fund immediately available so you can use it right away.',
-      'You can keep the rest in liquid assets, such as savings accounts and investment funds.',
+      'Keep the fund in liquid, low-risk products such as instant-access savings accounts.',
     ],
     referralTitle:
       "If you don't have a savings account in MyInvestor, you can create one using the referral link; this helps us grow and gives you €25:",
@@ -147,13 +142,6 @@ const texts = {
   },
 } as const;
 
-const statusMonthsBase: Record<EmploymentStatus, number> = {
-  funcionario: 5,
-  cuenta_ajena_con_paro: 6,
-  cuenta_ajena_sin_paro: 8,
-  autonomo_sin_paro: 10,
-};
-
 const EMPLOYMENT_STATUS_VALUES: EmploymentStatus[] = [
   'funcionario',
   'cuenta_ajena_con_paro',
@@ -163,60 +151,6 @@ const EMPLOYMENT_STATUS_VALUES: EmploymentStatus[] = [
 
 const isEmploymentStatus = (value: unknown): value is EmploymentStatus =>
   typeof value === 'string' && EMPLOYMENT_STATUS_VALUES.includes(value as EmploymentStatus);
-
-function computeRecommendedMonths(params: {
-  employmentStatuses: EmploymentStatus[];
-  unemploymentBenefitMonthsByWorker: number[];
-  householdType: HouseholdType;
-  dependents: number;
-  incomeSources: number;
-  housingCost: number;
-  loansCost: number;
-  totalEssential: number;
-}): number {
-  const {
-    employmentStatuses,
-    unemploymentBenefitMonthsByWorker,
-    householdType,
-    dependents,
-    incomeSources,
-    housingCost,
-    loansCost,
-    totalEssential,
-  } = params;
-
-  const baseMonthsByWorker =
-    employmentStatuses.length > 0
-      ? employmentStatuses.map((status) => statusMonthsBase[status])
-      : [statusMonthsBase.autonomo_sin_paro];
-  let months =
-    baseMonthsByWorker.reduce((sum, monthsValue) => sum + monthsValue, 0) /
-    baseMonthsByWorker.length;
-
-  const assumedAdults = householdType === 'solo' ? 1 : 2;
-  if (assumedAdults === 2) months += 1;
-  if (dependents >= 1) months += 1;
-  if (dependents >= 3) months += 1;
-
-  if (incomeSources >= 2) months -= 1;
-  if (incomeSources <= 1) months += 1;
-
-  const debtWeight = totalEssential > 0 ? (housingCost + loansCost) / totalEssential : 0;
-  if (debtWeight >= 0.45) months += 1;
-
-  const unemploymentMonths = employmentStatuses
-    .map((status, index) =>
-      status === 'cuenta_ajena_con_paro' ? unemploymentBenefitMonthsByWorker[index] ?? 12 : null,
-    )
-    .filter((value): value is number => value !== null);
-  if (unemploymentMonths.length > 0) {
-    const weakestCoverageMonths = Math.min(...unemploymentMonths);
-    if (weakestCoverageMonths >= 12) months -= 1;
-    if (weakestCoverageMonths <= 4) months += 1;
-  }
-
-  return clamp(Math.round(months), 0, 24);
-}
 
 function SunIcon() {
   return (
@@ -394,7 +328,6 @@ export default function App() {
 
   useEffect(() => {
     if (householdType === 'solo') {
-      setDependents(0);
       setIncomeSources(1);
       return;
     }
@@ -556,7 +489,7 @@ export default function App() {
 
       if (typeof shareData.dep === 'number' && Number.isFinite(shareData.dep)) {
         setDependents(
-          resolvedHouseholdType === 'solo' ? 0 : clamp(Math.round(shareData.dep), 0, 8),
+          clamp(Math.round(shareData.dep), 0, 8),
         );
       }
 
@@ -682,7 +615,7 @@ export default function App() {
     }
   };
 
-  const selectedFundTarget = totalEssentialMonthly * selectedMonths;
+  const selectedFundTarget = emergencyFundTarget(totalEssentialMonthly, selectedMonths);
 
   return (
     <>
@@ -820,7 +753,7 @@ export default function App() {
                     value={incomeSources}
                     onChange={(event) =>
                       setIncomeSources(
-                        clamp(Number(event.target.value) || 1, 1, householdType === 'solo' ? 1 : 2),
+                        clamp(Math.round(Number(event.target.value) || 1), 1, householdType === 'solo' ? 1 : 2),
                       )
                     }
                     className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
@@ -832,9 +765,8 @@ export default function App() {
                     type="number"
                     min={0}
                     max={8}
-                    disabled={householdType === 'solo'}
                     value={dependents}
-                    onChange={(event) => setDependents(clamp(Number(event.target.value) || 0, 0, 8))}
+                    onChange={(event) => setDependents(clamp(Math.round(Number(event.target.value) || 0), 0, 8))}
                     className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </div>
@@ -993,6 +925,9 @@ export default function App() {
                 </li>
               ))}
             </ul>
+            <a className="mt-2 inline-block text-sm text-cyan-700 underline" href="https://www.finanzasparatodos.es/propositos-financieros-para-2026-crear-un-fondo-de-emergencia-e-invertir-a-largo-plazo">
+              {lang === 'es' ? 'Referencia de Finanzas para Todos' : 'Finanzas para Todos guidance'}
+            </a>
 
             <div className="keep-light-panel mt-6 rounded-2xl border border-cyan-200 bg-cyan-50 p-5 text-sm text-cyan-900">
               <p className="text-[15px] font-semibold text-cyan-900">{t.referralTitle}</p>
