@@ -1,3 +1,4 @@
+import { calculateMortgageOffer } from "./calculations";
 import React, { useMemo, useState, useEffect, useRef, useId } from "react";
 
 // Sanitize HTML by allowing only safe tags: br, strong, em, a
@@ -34,40 +35,11 @@ const sanitizeHtml = (html: string): string => {
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const roundStep05 = (n: number) => Math.round(n * 20) / 20;
 
-function pmt(monthlyRate: number, nMonths: number, principal: number) {
-  if (nMonths <= 0) return 0;
-  if (monthlyRate === 0) return principal / nMonths;
-  const r = monthlyRate;
-  return (principal * r) / (1 - Math.pow(1 + r, -nMonths));
-}
-
-function taeFromFlows(principal: number, monthlyPayment: number, nMonths: number, extraMonthlyCost: number) {
-  if (principal <= 0 || nMonths <= 0 || monthlyPayment < 0) return 0;
-  const f = (r: number) => {
-    let pv = 0;
-    const cash = monthlyPayment + extraMonthlyCost;
-    for (let k = 1; k <= nMonths; k++) pv += cash / Math.pow(1 + r, k);
-    return principal - pv;
-  };
-  let lo = 0.0, hi = 1.0;
-  let fhi = f(hi);
-  let guard = 0;
-  while (fhi < 0 && hi < 10 && guard < 32) { hi *= 2; fhi = f(hi); guard++; }
-  for (let i = 0; i < 80; i++) {
-    const mid = (lo + hi) / 2;
-    const fm = f(mid);
-    if (fm === 0) { lo = hi = mid; break; }
-    if (fm > 0) hi = mid; else lo = mid;
-  }
-  const rMonthly = (lo + hi) / 2;
-  const tae = Math.pow(1 + rMonthly, 12) - 1;
-  return Math.max(0, tae);
-}
-
 function formatEUR(n: number, locale: string) {
   return n.toLocaleString(locale, { style: "currency", currency: "EUR" });
 }
-function formatPct(n: number, locale: string) {
+function formatPct(n: number | null, locale: string) {
+  if (n === null) return "—";
   return n.toLocaleString(locale, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function toComma2(n: number) { return isFinite(n) ? n.toFixed(2).replace('.', ',') : ''; }
@@ -114,6 +86,7 @@ type MortgageLine = {
   id: string;
   bank: string;
   tinPct: number;
+  upfrontCost: number;
   products: Record<ProductKey, Product>;
 };
 
@@ -121,6 +94,7 @@ const newLine = (i: number): MortgageLine => ({
   id: Math.random().toString(36).slice(2),
   bank: `Banco ${i}`,
   tinPct: 2.0,
+  upfrontCost: 0,
   products: {
     nom:   { bonifPct: 0.0, annualCost: 0, enabled: true },
     sh:    { bonifPct: 0.0, annualCost: 0, enabled: true },
@@ -142,6 +116,7 @@ type MortgageShareState = {
   lines: Array<{
     bank: string;
     tinPct: number;
+    upfrontCost: number;
     products: Record<ProductKey, Product>;
   }>;
 };
@@ -174,6 +149,7 @@ const parseShareState = (raw: string): MortgageShareState | null => {
     const lines = linesRaw.slice(0, 10).map((line: any, index: number) => ({
       bank: typeof line?.bank === "string" ? line.bank.slice(0, 20) : `Banco ${index + 1}`,
       tinPct: clampNum(Number(line?.tinPct), 0, 30),
+      upfrontCost: clampNum(Number(line?.upfrontCost), 0, 1_000_000),
       products: normalizeProducts(line?.products),
     }));
     return { amount, years, lines };
@@ -188,6 +164,7 @@ const buildShareState = (amount: number, years: number, lines: MortgageLine[]): 
   lines: lines.map((line) => ({
     bank: line.bank.slice(0, 20),
     tinPct: clampNum(line.tinPct, 0, 30),
+    upfrontCost: clampNum(line.upfrontCost, 0, 1_000_000),
     products: normalizeProducts(line.products),
   })),
 });
@@ -221,15 +198,18 @@ const TEXTS = {
     tinInfo: "Interés sin Bonificar.",
     bonif: "Bonificación",
     annualCost: "Coste anual",
+    upfrontCost: "Gastos iniciales del préstamo (€)",
+    noDiscounts: "Sin bonificaciones",
+    withDiscounts: "Con productos bonificadores",
     selector: "Productos a tener en cuenta",
     results: "Comparativa",
     monthlyNo: "Cuota mensual",
     taeNo: "TAE",
     costAnnualProducts: "Coste Anual",
-    costAnnualInfo: "Incluye cuota mensual × 12 + coste de productos.",
+    costAnnualInfo: "Importe anualizado de cuotas y productos. Los gastos iniciales se incluyen una sola vez en el total.",
     costTotalHip: "Coste Total Hipoteca",
-    costTotalInfoNoProd: "No incluye el coste de productos.",
-    costTotalInfoWithProd: "El coste total con productos incluye lo que pagar en total durante toda la hipoteca.",
+    costTotalInfoNoProd: "Incluye las cuotas y los gastos iniciales del préstamo.",
+    costTotalInfoWithProd: "Incluye cuotas, gastos iniciales y productos seleccionados durante el plazo simulado.",
     productsCol: "Productos",
     productsInfo: "Para cada banco, selecciona los productos que quieras incluir para calcular el coste con bonificaciones.",
     monthlyYes: "Cuota mensual",
@@ -244,10 +224,10 @@ const TEXTS = {
     lifeIns: "Seguro de Vida",
     others: "Otros",
     notesTitle: "Notas",
-    notes1: "El TIN es el tipo nominal anual; la TAE refleja la capitalización (p. ej., mensual): TAE ≈ (1 + TIN/12)^12 − 1, por eso suele ser ligeramente mayor que el TIN.",
-    notes2: "La TAE se estima como la TIR anual de los flujos mensuales, prorrateando el coste anual de productos a coste mensual.",
+    notes1: "El TIN es el tipo nominal anual; la TAE refleja la capitalización (p. ej., mensual): sin gastos y con cuotas mensuales, TAE = (1 + TIN/12)^12 − 1.",
+    notes2: "La TAE estimada descuenta del importe recibido los gastos iniciales del préstamo y prorratea el coste anual de los productos. Si el préstamo no tiene importe, plazo o desembolso neto positivo, no se muestra TAE.",
     notes3: "En la columna Productos puedes activar o desactivar Nómina, Seguro de Hogar, Seguro de Vida y Otros para incluirlos en el cálculo bonificado.",
-    notes4: "Cálculo de cuota con amortización francesa. Las bonificaciones restan puntos porcentuales al TIN base.",
+    notes4: "Cuota por amortización francesa, con TIN y costes constantes. Las bonificaciones restan puntos porcentuales al TIN base. Para comparar con la TAE de la FEIN, introduce los gastos obligatorios y comprueba cuándo se cobran.",
     langES: "ES",
     langEN: "EN",
     useComma: "Usa coma para decimales",
@@ -273,15 +253,18 @@ const TEXTS = {
     tinInfo: "Base interest (no discounts).",
     bonif: "Discount",
     annualCost: "Annual cost",
+    upfrontCost: "Upfront loan costs (€)",
+    noDiscounts: "Without discounts",
+    withDiscounts: "With discount-linked products",
     selector: "Products to include",
     results: "Comparison",
     monthlyNo: "Monthly payment",
     taeNo: "APR / TAE",
     costAnnualProducts: "Annual Cost",
-    costAnnualInfo: "Includes monthly payment × 12 + product costs.",
+    costAnnualInfo: "Annualized payments and product costs. Upfront costs are included once in the total.",
     costTotalHip: "Mortgage Total Cost",
-    costTotalInfoNoProd: "Does not include product costs.",
-    costTotalInfoWithProd: "The total cost with products includes everything paid over the full mortgage term.",
+    costTotalInfoNoProd: "Includes repayments and upfront loan costs.",
+    costTotalInfoWithProd: "Includes repayments, upfront loan costs and selected products over the simulated term.",
     productsCol: "Products",
     productsInfo: "For each bank, select the products you want to include to compute the discounted cost.",
     monthlyYes: "Monthly payment",
@@ -296,10 +279,10 @@ const TEXTS = {
     lifeIns: "Life insurance",
     others: "Other",
     notesTitle: "Notes",
-    notes1: "TIN is the nominal annual rate; APR reflects compounding (e.g., monthly): APR ≈ (1 + TIN/12)^12 − 1, so it's slightly higher than TIN.",
-    notes2: "APR is estimated via IRR on monthly cashflows; product annual costs are pro‑rated monthly.",
+    notes1: "TIN is the nominal annual rate; APR reflects compounding (e.g., monthly): with monthly payments and no fees, APR = (1 + TIN/12)^12 − 1.",
+    notes2: "Estimated APR deducts upfront loan costs from the initial advance and spreads annual product costs across monthly payments. APR requires a positive loan amount, term and net advance.",
     notes3: "In the Products column you can toggle Payroll, Home, Life and Other to include them in the discounted calculation.",
-    notes4: "Monthly payment uses the French amortization method. Discounts subtract percentage points from the base TIN.",
+    notes4: "The monthly payment uses the French amortization method with constant rates and costs. Discounts subtract percentage points from the base TIN. For comparison with the lender’s ESIS, enter mandatory costs and check when they are charged.",
     langES: "ES",
     langEN: "EN",
     useComma: "Use comma for decimals",
@@ -586,7 +569,7 @@ export default function App() {
 
   const [amount, setAmount] = useState<number>(250000);
   const [years, setYears] = useState<number>(30);
-  const nMonths = useMemo(() => clamp(Math.round(years * 12), 1, 80 * 12), [years]);
+  const nMonths = useMemo(() => Math.round(years * 12), [years]);
 
   const [lines, setLines] = useState<MortgageLine[]>([newLine(1), newLine(2)]);
   const [shareUrl, setShareUrl] = useState<string>("");
@@ -605,6 +588,7 @@ export default function App() {
       id: Math.random().toString(36).slice(2),
       bank: line.bank,
       tinPct: line.tinPct,
+      upfrontCost: line.upfrontCost,
       products: normalizeProducts(line.products),
     })));
   }, []);
@@ -635,31 +619,10 @@ export default function App() {
     }
   };
 
-  type LineComputed = {
-    id: string; bank: string;
-    tinBasePct: number; monthlyNo: number; taeNo: number; totalNo: number; interestNo: number;
-    tinBonifPct: number; monthlyYes: number; annualProducts: number; annualTotal: number; taeYes: number; totalYesNoProd: number; totalYesWithProd: number; interestYes: number;
-  };
-
-  const computed: LineComputed[] = useMemo(() => {
-    return lines.map(l => {
-      const baseTin = Math.max(0, l.tinPct);
-      const monthlyNo = pmt(baseTin / 100 / 12, nMonths, amount);
-      const taeNo = taeFromFlows(amount, monthlyNo, nMonths, 0);
-      const totalNo = monthlyNo * nMonths;
-      const interestNo = Math.max(0, totalNo - amount);
-      let bonifPts = 0, annualCost = 0;
-      (Object.keys(l.products) as ProductKey[]).forEach(k => { const p = l.products[k]; if (p.enabled) { bonifPts += Math.max(0, p.bonifPct); annualCost += Math.max(0, p.annualCost); } });
-      const tinBonif = Math.max(0, baseTin - bonifPts);
-      const monthlyYes = pmt(tinBonif / 100 / 12, nMonths, amount);
-      const annualTotal = monthlyYes * 12 + annualCost;
-      const taeYes = taeFromFlows(amount, monthlyYes, nMonths, annualCost / 12);
-      const totalYesNoProd = monthlyYes * nMonths;
-      const totalYesWithProd = totalYesNoProd + annualCost * years;
-      const interestYes = Math.max(0, totalYesNoProd - amount);
-      return { id: l.id, bank: l.bank || "—", tinBasePct: baseTin, monthlyNo, taeNo, totalNo, interestNo, tinBonifPct: tinBonif, monthlyYes, annualProducts: annualCost, annualTotal, taeYes, totalYesNoProd, totalYesWithProd, interestYes };
-    });
-  }, [lines, amount, nMonths, years]);
+  const computed = useMemo(() => lines.map(line => ({
+    ...line,
+    ...calculateMortgageOffer(amount, nMonths, line.tinPct, line.upfrontCost, Object.values(line.products)),
+  })), [lines, amount, nMonths]);
 
   return (
     <>
@@ -821,8 +784,19 @@ export default function App() {
               <div className="space-y-3 mt-2">
                 {lines.map((l) => (
                   <div key={l.id} className="relative grid grid-cols-10 gap-3 items-start pr-6">
-                    <input className="col-span-2 border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
+                    <div className="col-span-2">
+                      <input className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
                       value={l.bank} onChange={(e)=>updateLine(l.id,{ bank:e.target.value.slice(0,20) })} maxLength={20} />
+                      <label className="block mt-2 text-xs">
+                        {t.upfrontCost}
+                        <input
+                          type="number" min={0} max={1_000_000} step={0.01}
+                          className="mt-1 w-full rounded-lg border px-2 py-1"
+                          value={l.upfrontCost}
+                          onChange={event => updateLine(l.id, { upfrontCost: clampNum(Number(event.target.value), 0, 1_000_000) })}
+                        />
+                      </label>
+                    </div>
                     <div className="col-span-1"><PercentInput value={l.tinPct} min={0} max={30} onChange={(v)=>updateLine(l.id,{ tinPct: v })} t={t} /></div>
                     <div className="col-span-1"><PercentInput value={l.products.nom.bonifPct} min={0} max={5} onChange={(v)=>updateProduct(l.id,'nom',{ bonifPct: v })} t={t} /></div>
                     {["sh","sv","otros"].map((k) => (
@@ -856,8 +830,8 @@ export default function App() {
                   <thead>
                     <tr className="comparison-head text-gray-600">
                       <th className="comparison-head-cell py-1 px-2 text-center bg-gray-50/80 rounded-tl-md border-2 border-gray-200 border-r-4" colSpan={1}>{t.results}</th>
-                      <th className="comparison-head-cell py-1 px-2 text-center bg-gray-50/80 border-2 border-gray-200" colSpan={3}>Sin Bonificaciones</th>
-                      <th className="comparison-head-cell py-1 px-2 text-center bg-gray-50/80 rounded-tr-md border-2 border-gray-200" colSpan={5}>Con Productos Bonificadores</th>
+                      <th className="comparison-head-cell py-1 px-2 text-center bg-gray-50/80 border-2 border-gray-200" colSpan={3}>{t.noDiscounts}</th>
+                      <th className="comparison-head-cell py-1 px-2 text-center bg-gray-50/80 rounded-tr-md border-2 border-gray-200" colSpan={5}>{t.withDiscounts}</th>
                     </tr>
                     <tr className="text-gray-600">
                       <th className="py-2 pr-3 text-left border-r-2 border-gray-200">{t.bank}</th>
@@ -886,7 +860,7 @@ export default function App() {
                       return (
                         <tr key={c.id} className="border-t align-top">
                           <td className="py-2 pr-3 font-medium border-r-2 border-gray-200">
-                            {c.bank}
+                            {c.bank || "—"}
                             <div className="text-xs text-gray-500">TIN: {c.tinBasePct.toFixed(2)}% → {c.tinBonifPct.toFixed(2)}%</div>
                           </td>
                           <td className="py-2 pr-3 text-center border-l-2 border-gray-200">{formatEUR(c.monthlyNo, locale)}</td>
@@ -933,6 +907,7 @@ export default function App() {
                   <li>{t.notes2}</li>
                   <li>{t.notes3}</li>
                   <li>{t.notes4}</li>
+                  <li><a className="underline" href="https://www.boe.es/buscar/act.php?id=BOE-A-2019-3814">{lang === 'es' ? 'Ley 5/2019, fórmula de la TAE' : 'APR formula in Spanish Law 5/2019'}</a></li>
                 </ul>
               </div>
             </div>
@@ -944,17 +919,6 @@ export default function App() {
         </div>
       </div>
 
-      {((import.meta as any).env?.DEV) && (
-        <script dangerouslySetInnerHTML={{__html: `
-          try {
-            const approx = (a,b,eps=1e-6)=>Math.abs(a-b)<eps;
-            (function(){ const cuota = ${pmt.toString()}(0, 12, 1200); if (!approx(cuota, 100)) console.warn('[TEST] PMT r=0 esperado 100, obtenido', cuota); })();
-            (function(){ const f=${taeFromFlows.toString()}; const a=f(100000,500,360,0), b=f(100000,500,360,50); if (!(b>a)) console.warn('[TEST] TAE con coste debería ser mayor que sin coste'); })();
-            (function(){ const pm=${pmt.toString()}; const mNo=pm(0.02/12,360,250000), mYes=pm(0.015/12,360,250000); if(!(mYes<mNo)) console.warn('[TEST] Cuota con TIN bonificado debería ser menor'); })();
-            (function(){ const pm=${pmt.toString()}; const principal=200000, r=0.02/12, n=360; const m=pm(r,n,principal); const total=m*n; const intereses=total-principal; if(!(intereses>0)) console.warn('[TEST] intereses > 0'); })();
-          } catch(e) { console.warn('[TEST] Error en self-tests', e); }
-        `}} />
-      )}
     </>
   );
 }
