@@ -163,7 +163,7 @@ funds:
   category: Europe Small-Cap Equity
   morningstarId: F00000Q3YK
   comment: 'RV europea de pequeñas y medianas empresas. Busca crecimiento a largo plazo. Gestor Nicolas Walewski.'
-- name: Indépendance AM Europe Small A (C)
+- name: Indépendance AM Europe Small A
   isin: LU1832174962
   category: Europe ex-UK Small/Mid-Cap Equity
   morningstarId: F000010PEE
