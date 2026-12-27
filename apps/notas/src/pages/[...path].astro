@@ -38,7 +38,7 @@ const intro = es ? 'Mis ideas y descubrimientos sobre inversión y finanzas pers
 const home = es ? '/notas/' : '/notas/en/'
 const other = es ? 'en' : 'es'
 const alternate = (es ? '/notas/en/' : '/notas/') + (post && translated ? post.id.split('/')[0] + '/' : '')
-const title = post ? post.data.title + ' · ' + section : section + ' · ' + author
+const title = post ? post.data.title + ' · ' + section : section
 const description = post?.data.description ?? intro
 const date = (p: Post) => p.data.date.toISOString().slice(0,10)
 const formatter = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' })
@@ -55,7 +55,7 @@ const Content = rendered?.Content
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={author} />
+    {post && <meta name="author" content={author} />}
     <link rel="canonical" href={Astro.url.href} />
     {translated && <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />}
     <meta property="og:title" content={title} />
@@ -134,7 +134,7 @@ const Content = rendered?.Content
         </article>
       ) : (
         <section>
-          <header><strong>{author}</strong><h1>{section}</h1><p>{intro}</p></header>
+          <header><h1>{section}</h1><p>{intro}</p></header>
           {posts.map(p => (
             <a class="row" href={home + p.id.split('/')[0] + '/'}>
               <div>
