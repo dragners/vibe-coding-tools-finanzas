@@ -246,6 +246,7 @@
       </section>
 
       <footer>
+        <p data-i18n="disclaimer">Las herramientas y los artículos de esta web tienen fines informativos y no constituyen asesoramiento financiero.</p>
         <p class="more"><span data-i18n="footer_text">© David Gonzalez, si quieres saber más sobre mí, visita</span> <a class="ext" href="https://dragner.net/" target="_blank" rel="noopener"><strong>dragner.net</strong></a></p>
       </footer>
     </main>
@@ -257,6 +258,7 @@
         es:{
           title:'Herramientas financieras',
           subtitle:'<p>En esta colección reúno mis dos pasiones: <em>las finanzas personales y la tecnología</em>. Todas las herramientas se apoyan en la IA para construir <strong>mejor, más rápido e intuitivo</strong>.</p><p>Encontrarás recursos <strong>claros y prácticos</strong> para tu día a día, pensados para aprender, planificar y avanzar con <em>confianza</em> en las finanzas personales.</p><p>Todos los recursos son <strong>100% gratuitos</strong> y totalmente privados. <em>No almacenamos</em> ningún tipo de dato personal, ni cookies; el único objetivo es acercar las herramientas necesarias al usuario mediante tecnología.</p>',
+          disclaimer:'Las herramientas y los artículos de esta web tienen fines informativos y no constituyen asesoramiento financiero.',
           portfolio_badge:'Planificador',
           portfolio_title:'Planificador de Cartera de Inversion',
           portfolio_desc:'Planifica una cartera de inversion pasiva basada principalmente en fondos indexados, aprovechando la fiscalidad de los fondos en España.',
@@ -280,6 +282,7 @@
         en:{
           title:'Financial tools',
           subtitle:'<p>This collection brings together my two passions: <em>personal finance and technology</em>. All tools leverage AI to build <strong>better, faster, and more intuitive</strong>.</p><p>You will find <strong>clear and practical</strong> resources for everyday use, designed to help you learn, plan, and move forward with <em>confidence</em> in personal finance.</p><p>All resources are <strong>100% free</strong> and fully private. <em>We do not store</em> any personal data; the only goal is to bring the right tools to the user through technology.</p>',
+          disclaimer:'The tools and articles on this site are for informational purposes only and do not constitute financial advice.',
           portfolio_badge:'Planner',
           portfolio_title:'Investment Portfolio Planner',
           portfolio_desc:'Plan a passive investment portfolio mainly with index funds, taking advantage of Spanish fund tax benefits.',
@@ -366,6 +369,7 @@
         if(els.buyrent_badge) els.buyrent_badge.textContent = stripHTML(t.buyrent_badge);
         if(els.buyrent_title) els.buyrent_title.textContent = stripHTML(t.buyrent_title);
         if(els.buyrent_desc) els.buyrent_desc.textContent = stripHTML(t.buyrent_desc);
+        document.querySelector('[data-i18n="disclaimer"]').textContent = t.disclaimer;
         els.footer_text.textContent = stripHTML(t.footer_text);
         localStorage.setItem(LANG_STORAGE_KEY, lang);
         els.chipEs.setAttribute('aria-pressed', String(lang==='es'));

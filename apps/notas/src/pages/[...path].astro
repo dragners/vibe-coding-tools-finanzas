@@ -1,0 +1,193 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import { Image } from 'astro:assets'
+import '../style.css'
+
+type Post = CollectionEntry<'posts'>
+type Lang = 'es' | 'en'
+interface Props {
+  lang: Lang
+  posts: Post[]
+  post?: Post
+  translated: boolean
+}
+
+export async function getStaticPaths() {
+  const all = await getCollection('posts', entry => import.meta.env.DEV || !entry.data.draft)
+  all.sort((a,b) => b.data.date.getTime() - a.data.date.getTime())
+  return (['es','en'] as const).flatMap(lang => {
+    const posts = all.filter(p => p.id.endsWith('/' + lang))
+    const prefix = lang === 'es' ? '' : 'en/'
+    return [
+      { params: { path: prefix ? 'en' : undefined }, props: { lang, posts, translated: true } },
+      ...posts.map(post => {
+        const slug = post.id.split('/')[0]
+        if (slug === 'en') throw new Error('El nombre "en" está reservado para el idioma.')
+        const translated = all.some(p => p.id === slug + '/' + (lang === 'es' ? 'en' : 'es'))
+        return { params: { path: prefix + slug }, props: { lang, posts: [], post, translated } }
+      }),
+    ]
+  })
+}
+
+const { lang, posts, post, translated } = Astro.props
+const es = lang === 'es'
+const author = 'David Gonzalez'
+const section = es ? 'Notas y Análisis' : 'Notes and Analysis'
+const intro = es ? 'Mis ideas y descubrimientos sobre inversión y finanzas personales.' : 'My ideas and discoveries about investing and personal finance.'
+const home = es ? '/notas/' : '/notas/en/'
+const other = es ? 'en' : 'es'
+const alternate = (es ? '/notas/en/' : '/notas/') + (post && translated ? post.id.split('/')[0] + '/' : '')
+const title = post ? post.data.title + ' · ' + section : section
+const description = post?.data.description ?? intro
+const date = (p: Post) => p.data.date.toISOString().slice(0,10)
+const formatter = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+const shortDate = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+const reading = (p: Post) => Math.max(1, Math.ceil((p.body?.match(/\S+/g)?.length ?? 0) / 220)) + (es ? ' min de lectura' : ' min read')
+const rendered = post && await render(post)
+const headings = rendered?.headings.filter(h => h.depth === 2) ?? []
+const Content = rendered?.Content
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {post && <meta name="author" content={author} />}
+    <link rel="canonical" href={Astro.url.href} />
+    {translated && <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={post ? 'article' : 'website'} />
+    {post && <meta property="og:image" content={new URL(post.data.cover.src, Astro.site)} />}
+    <script is:inline>
+      const root = document.documentElement
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      try {
+        root.dataset.theme = localStorage.getItem('finanzas.theme') || root.dataset.theme
+        localStorage.setItem('finanzas.lang', root.lang)
+      } catch {}
+    </script>
+  </head>
+  <body>
+    {post && <div id="progress" aria-hidden="true"></div>}
+    <div class="topbar">
+      <nav>
+        <a class="back" aria-label={post ? section : undefined} href={post ? home : '/'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          {post ? <span>{section}</span> : es ? 'Inicio' : 'Home'}
+        </a>
+        <div class="controls">
+          <div class="control-switch" role="group" aria-label={es ? 'Selector de tema' : 'Theme'}>
+            <button class="chip chip-icon" data-mode="light" aria-label={es ? 'Tema claro' : 'Light theme'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5V5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+              </svg>
+            </button>
+            <button class="chip chip-icon" data-mode="dark" aria-label={es ? 'Tema oscuro' : 'Dark theme'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 14.1A8.8 8.8 0 1 1 9.9 3a7 7 0 0 0 11.1 11.1Z" />
+              </svg>
+            </button>
+          </div>
+          <div class="control-switch" role="group" aria-label={es ? 'Selector de idioma' : 'Language'}>
+            {['es', 'en'].map(code => (
+              <a class="chip" href={code === lang ? Astro.url.pathname : alternate}
+                hreflang={code} aria-current={code === lang ? 'page' : undefined}
+                aria-label={code === other && !translated
+                  ? (es ? 'Ver todas las notas en inglés' : 'Browse all notes in Spanish')
+                  : code === 'es' ? 'Español' : 'English'}>
+                {code.toUpperCase()}
+              </a>
+            ))}
+          </div>
+        </div>
+      </nav>
+    </div>
+    <main>
+      {post && Content ? (
+        <article>
+          <header>
+            <h1>{post.data.title}</h1>
+            <p>{description}</p>
+            <div class="byline">
+              <div><strong>{author}</strong><small><time datetime={date(post)}><span class="long-date">{formatter.format(post.data.date)}</span><span class="short-date">{shortDate.format(post.data.date)}</span></time> · {reading(post)}</small></div>
+              <button id="share" aria-label={es ? 'Compartir' : 'Share'}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H4v9h16v-9h-1" /></svg>
+                <span>{es ? 'Compartir' : 'Share'}</span>
+              </button>
+            </div>
+            <output id="message"></output>
+            <Image class="cover" src={post.data.cover} alt={post.data.coverAlt} loading="eager" />
+          </header>
+          {headings.length >= 3 && (
+            <details open>
+              <summary>{es ? 'Índice' : 'Contents'}</summary>
+              <ol>{headings.map(h => <li><a href={'#' + h.slug}>{h.text}</a></li>)}</ol>
+            </details>
+          )}
+          <div class="prose"><Content /></div>
+          <footer><a href={home}>← {section}</a></footer>
+        </article>
+      ) : (
+        <section>
+          <header><h1>{section}</h1><p>{intro}</p></header>
+          {posts.map(p => (
+            <a class="row" href={home + p.id.split('/')[0] + '/'}>
+              <div>
+                <h2>{p.data.title}</h2>
+                <p>{p.data.description}</p>
+                <small><time datetime={date(p)}>{formatter.format(p.data.date)}</time> · {reading(p)}</small>
+              </div>
+              <Image src={p.data.cover} alt="" width={400} />
+            </a>
+          ))}
+          {!posts.length && <p class="empty">{es ? 'Próximamente publicaré aquí mis primeras notas.' : 'My first notes in English are coming soon.'}</p>}
+        </section>
+      )}
+    </main>
+    <script>
+      const root = document.documentElement
+      const themes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
+      function applyTheme(theme: string) {
+        root.dataset.theme = theme
+        for (const button of themes) {
+          button.setAttribute('aria-pressed', String(button.dataset.mode === theme))
+        }
+      }
+      applyTheme(root.dataset.theme!)
+      for (const button of themes) {
+        button.addEventListener('click', () => {
+          const theme = button.dataset.mode!
+          applyTheme(theme)
+          try { localStorage.setItem('finanzas.theme', theme) } catch {}
+        })
+      }
+      const bar = document.getElementById('progress')
+      if (bar) {
+        const update = () => {
+          const distance = root.scrollHeight - innerHeight
+          bar.style.transform = 'scaleX(' + (distance > 0 ? Math.max(0, Math.min(1, scrollY / distance)) : 1) + ')'
+        }
+        new ResizeObserver(update).observe(document.body)
+        window.addEventListener('scroll', update, { passive: true })
+        update()
+      }
+      document.querySelector('#share')?.addEventListener('click', async () => {
+        const url = location.origin + location.pathname
+        const message = document.querySelector('output')!
+        if (navigator.share) {
+          try { await navigator.share({ title: document.title, url }); return }
+          catch (error) { if (error instanceof Error && error.name === 'AbortError') return }
+        }
+        try {
+          await navigator.clipboard.writeText(url)
+          message.textContent = root.lang === 'es' ? 'Enlace copiado' : 'Link copied'
+        } catch { message.textContent = url }
+      })
+    </script>
+  </body>
+</html>
