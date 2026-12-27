@@ -24,6 +24,9 @@ try {
   const article = read('dist/test/index.html')
   assert.match(article, /href="#conclusiones"/)
   assert.match(article, /<table>/)
+  assert.match(article, /hreflang="es" aria-current="page"/)
+  assert.match(article, /data-mode="light"/)
+  assert.match(article, /data-mode="dark"/)
   assert.match(article, /href="\/notas\/en\/"/)
   assert.equal(article.match(/<img /g).length, 2)
   publish('en', true)
@@ -33,8 +36,10 @@ try {
   publish('es', false)
   publish('en', false)
   build()
-  assert.deepEqual(readdirSync(cwd + '/dist').sort(), ['en', 'index.html'])
-  assert.deepEqual(readdirSync(cwd + '/dist/en'), ['index.html'])
+  // Astro may extract the shared stylesheet and scripts even with no posts.
+  const files = readdirSync(cwd + '/dist', { recursive: true })
+  assert.deepEqual(files.filter(f => !f.startsWith('_astro')).sort(), ['en', 'en/index.html', 'index.html'])
+  assert.ok(files.filter(f => f.startsWith('_astro/')).every(f => /\.(css|js)$/.test(f)))
 } finally {
   rmSync(cwd, { force: true, recursive: true })
 }

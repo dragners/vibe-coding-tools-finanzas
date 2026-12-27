@@ -42,6 +42,7 @@ const title = post ? post.data.title + ' · ' + section : section + ' · ' + aut
 const description = post?.data.description ?? intro
 const date = (p: Post) => p.data.date.toISOString().slice(0,10)
 const formatter = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+const shortDate = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
 const reading = (p: Post) => Math.max(1, Math.ceil((p.body?.match(/\S+/g)?.length ?? 0) / 220)) + (es ? ' min de lectura' : ' min read')
 const rendered = post && await render(post)
 const headings = rendered?.headings.filter(h => h.depth === 2) ?? []
@@ -72,11 +73,40 @@ const Content = rendered?.Content
   </head>
   <body>
     {post && <div id="progress" aria-hidden="true"></div>}
-    <nav>
-      <a href={post ? home : '/'}>← {post ? section : es ? 'Inicio' : 'Home'}</a>
-      <button id="theme" aria-label={es ? 'Cambiar tema' : 'Switch theme'}><span>☀</span><span>☾</span></button>
-      <a class="language" href={alternate} hreflang={other} title={translated ? other.toUpperCase() : es ? 'Ver todas las notas en inglés' : 'Browse all notes in Spanish'}>{other.toUpperCase()}</a>
-    </nav>
+    <div class="topbar">
+      <nav>
+        <a class="back" aria-label={post ? section : undefined} href={post ? home : '/'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          {post ? <span>{section}</span> : es ? 'Inicio' : 'Home'}
+        </a>
+        <div class="controls">
+          <div class="control-switch" role="group" aria-label={es ? 'Selector de tema' : 'Theme'}>
+            <button class="chip chip-icon" data-mode="light" aria-label={es ? 'Tema claro' : 'Light theme'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2.5V5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+              </svg>
+            </button>
+            <button class="chip chip-icon" data-mode="dark" aria-label={es ? 'Tema oscuro' : 'Dark theme'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 14.1A8.8 8.8 0 1 1 9.9 3a7 7 0 0 0 11.1 11.1Z" />
+              </svg>
+            </button>
+          </div>
+          <div class="control-switch" role="group" aria-label={es ? 'Selector de idioma' : 'Language'}>
+            {['es', 'en'].map(code => (
+              <a class="chip" href={code === lang ? Astro.url.pathname : alternate}
+                hreflang={code} aria-current={code === lang ? 'page' : undefined}
+                aria-label={code === other && !translated
+                  ? (es ? 'Ver todas las notas en inglés' : 'Browse all notes in Spanish')
+                  : code === 'es' ? 'Español' : 'English'}>
+                {code.toUpperCase()}
+              </a>
+            ))}
+          </div>
+        </div>
+      </nav>
+    </div>
     <main>
       {post && Content ? (
         <article>
@@ -84,8 +114,11 @@ const Content = rendered?.Content
             <h1>{post.data.title}</h1>
             <p>{description}</p>
             <div class="byline">
-              <div><strong>{author}</strong><small><time datetime={date(post)}>{formatter.format(post.data.date)}</time> · {reading(post)}</small></div>
-              <button id="share">{es ? 'Compartir' : 'Share'} ↗</button>
+              <div><strong>{author}</strong><small><time datetime={date(post)}><span class="long-date">{formatter.format(post.data.date)}</span><span class="short-date">{shortDate.format(post.data.date)}</span></time> · {reading(post)}</small></div>
+              <button id="share" aria-label={es ? 'Compartir' : 'Share'}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H4v9h16v-9h-1" /></svg>
+                <span>{es ? 'Compartir' : 'Share'}</span>
+              </button>
             </div>
             <output id="message"></output>
             <Image class="cover" src={post.data.cover} alt={post.data.coverAlt} loading="eager" />
@@ -118,10 +151,21 @@ const Content = rendered?.Content
     </main>
     <script>
       const root = document.documentElement
-      document.querySelector('#theme')?.addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-        try { localStorage.setItem('finanzas.theme', root.dataset.theme) } catch {}
-      })
+      const themes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
+      function applyTheme(theme: string) {
+        root.dataset.theme = theme
+        for (const button of themes) {
+          button.setAttribute('aria-pressed', String(button.dataset.mode === theme))
+        }
+      }
+      applyTheme(root.dataset.theme!)
+      for (const button of themes) {
+        button.addEventListener('click', () => {
+          const theme = button.dataset.mode!
+          applyTheme(theme)
+          try { localStorage.setItem('finanzas.theme', theme) } catch {}
+        })
+      }
       const bar = document.getElementById('progress')
       if (bar) {
         const update = () => {
