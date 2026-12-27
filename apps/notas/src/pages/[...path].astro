@@ -1,0 +1,149 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import { Image } from 'astro:assets'
+import '../style.css'
+
+type Post = CollectionEntry<'posts'>
+type Lang = 'es' | 'en'
+interface Props {
+  lang: Lang
+  posts: Post[]
+  post?: Post
+  translated: boolean
+}
+
+export async function getStaticPaths() {
+  const all = await getCollection('posts', entry => import.meta.env.DEV || !entry.data.draft)
+  all.sort((a,b) => b.data.date.getTime() - a.data.date.getTime())
+  return (['es','en'] as const).flatMap(lang => {
+    const posts = all.filter(p => p.id.endsWith('/' + lang))
+    const prefix = lang === 'es' ? '' : 'en/'
+    return [
+      { params: { path: prefix ? 'en' : undefined }, props: { lang, posts, translated: true } },
+      ...posts.map(post => {
+        const slug = post.id.split('/')[0]
+        if (slug === 'en') throw new Error('El nombre "en" está reservado para el idioma.')
+        const translated = all.some(p => p.id === slug + '/' + (lang === 'es' ? 'en' : 'es'))
+        return { params: { path: prefix + slug }, props: { lang, posts: [], post, translated } }
+      }),
+    ]
+  })
+}
+
+const { lang, posts, post, translated } = Astro.props
+const es = lang === 'es'
+const author = 'David Gonzalez'
+const section = es ? 'Notas y Análisis' : 'Notes and Analysis'
+const intro = es ? 'Mis ideas y descubrimientos sobre inversión y finanzas personales.' : 'My ideas and discoveries about investing and personal finance.'
+const home = es ? '/notas/' : '/notas/en/'
+const other = es ? 'en' : 'es'
+const alternate = (es ? '/notas/en/' : '/notas/') + (post && translated ? post.id.split('/')[0] + '/' : '')
+const title = post ? post.data.title + ' · ' + section : section + ' · ' + author
+const description = post?.data.description ?? intro
+const date = (p: Post) => p.data.date.toISOString().slice(0,10)
+const formatter = new Intl.DateTimeFormat(es ? 'es-ES' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+const reading = (p: Post) => Math.max(1, Math.ceil((p.body?.match(/\S+/g)?.length ?? 0) / 220)) + (es ? ' min de lectura' : ' min read')
+const rendered = post && await render(post)
+const headings = rendered?.headings.filter(h => h.depth === 2) ?? []
+const Content = rendered?.Content
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={author} />
+    <link rel="canonical" href={Astro.url.href} />
+    {translated && <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={post ? 'article' : 'website'} />
+    {post && <meta property="og:image" content={new URL(post.data.cover.src, Astro.site)} />}
+    <script is:inline>
+      const root = document.documentElement
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      try {
+        root.dataset.theme = localStorage.getItem('finanzas.theme') || root.dataset.theme
+        localStorage.setItem('finanzas.lang', root.lang)
+      } catch {}
+    </script>
+  </head>
+  <body>
+    {post && <div id="progress" aria-hidden="true"></div>}
+    <nav>
+      <a href={post ? home : '/'}>← {post ? section : es ? 'Inicio' : 'Home'}</a>
+      <button id="theme" aria-label={es ? 'Cambiar tema' : 'Switch theme'}><span>☀</span><span>☾</span></button>
+      <a class="language" href={alternate} hreflang={other} title={translated ? other.toUpperCase() : es ? 'Ver todas las notas en inglés' : 'Browse all notes in Spanish'}>{other.toUpperCase()}</a>
+    </nav>
+    <main>
+      {post && Content ? (
+        <article>
+          <header>
+            <h1>{post.data.title}</h1>
+            <p>{description}</p>
+            <div class="byline">
+              <div><strong>{author}</strong><small><time datetime={date(post)}>{formatter.format(post.data.date)}</time> · {reading(post)}</small></div>
+              <button id="share">{es ? 'Compartir' : 'Share'} ↗</button>
+            </div>
+            <output id="message"></output>
+            <Image class="cover" src={post.data.cover} alt={post.data.coverAlt} loading="eager" />
+          </header>
+          {headings.length >= 3 && (
+            <details open>
+              <summary>{es ? 'Índice' : 'Contents'}</summary>
+              <ol>{headings.map(h => <li><a href={'#' + h.slug}>{h.text}</a></li>)}</ol>
+            </details>
+          )}
+          <div class="prose"><Content /></div>
+          <footer><a href={home}>← {section}</a></footer>
+        </article>
+      ) : (
+        <section>
+          <header><strong>{author}</strong><h1>{section}</h1><p>{intro}</p></header>
+          {posts.map(p => (
+            <a class="row" href={home + p.id.split('/')[0] + '/'}>
+              <div>
+                <h2>{p.data.title}</h2>
+                <p>{p.data.description}</p>
+                <small><time datetime={date(p)}>{formatter.format(p.data.date)}</time> · {reading(p)}</small>
+              </div>
+              <Image src={p.data.cover} alt="" width={400} />
+            </a>
+          ))}
+          {!posts.length && <p class="empty">{es ? 'Próximamente publicaré aquí mis primeras notas.' : 'My first notes in English are coming soon.'}</p>}
+        </section>
+      )}
+    </main>
+    <script>
+      const root = document.documentElement
+      document.querySelector('#theme')?.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        try { localStorage.setItem('finanzas.theme', root.dataset.theme) } catch {}
+      })
+      const bar = document.getElementById('progress')
+      if (bar) {
+        const update = () => {
+          const distance = root.scrollHeight - innerHeight
+          bar.style.transform = 'scaleX(' + (distance > 0 ? Math.max(0, Math.min(1, scrollY / distance)) : 1) + ')'
+        }
+        new ResizeObserver(update).observe(document.body)
+        window.addEventListener('scroll', update, { passive: true })
+        update()
+      }
+      document.querySelector('#share')?.addEventListener('click', async () => {
+        const url = location.origin + location.pathname
+        const message = document.querySelector('output')!
+        if (navigator.share) {
+          try { await navigator.share({ title: document.title, url }); return }
+          catch (error) { if (error instanceof Error && error.name === 'AbortError') return }
+        }
+        try {
+          await navigator.clipboard.writeText(url)
+          message.textContent = root.lang === 'es' ? 'Enlace copiado' : 'Link copied'
+        } catch { message.textContent = url }
+      })
+    </script>
+  </body>
+</html>
