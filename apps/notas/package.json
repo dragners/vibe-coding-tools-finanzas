@@ -1,0 +1,16 @@
+{
+  "name": "notas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.0",
+    "astro": "^5.18.0",
+    "js-yaml": "^4.3.3"
+  }
+}

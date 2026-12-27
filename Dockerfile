@@ -1,4 +1,12 @@
-# --- Builder: compila planvsfondo y comparadorhipotecas ---
+FROM node:22-alpine AS notes
+WORKDIR /build
+ENV ASTRO_TELEMETRY_DISABLED=1
+COPY apps/notas/package*.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY apps/notas/ ./
+RUN npm run build
+
+# --- Builder de herramientas ---
 FROM node:20-alpine AS builder
 WORKDIR /build
 
@@ -38,6 +46,8 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Landing en la raíz
 COPY landing/ /usr/share/nginx/html/
+
+COPY --from=notes /build/dist/ /usr/share/nginx/html/notas/
 
 # Copia los dist de cada app a su subcarpeta
 COPY --from=builder /build/apps/planvsfondo/dist/ /usr/share/nginx/html/planvsfondo/
