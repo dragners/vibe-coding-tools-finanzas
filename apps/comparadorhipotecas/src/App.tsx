@@ -185,7 +185,7 @@ const PRODUCT_LABEL: Record<ProductKey, string> = { nom: "Nom", sh: "SH", sv: "S
 
 const TEXTS = {
   es: {
-    back: "Volver a Herramientas",
+    back: "Volver a Inicio",
     title: "Comparador de Ofertas de Hipoteca",
     subtitle: "Compara fácilmente las ofertas de hipotecas calculando el TIN y el TAE teniendo en cuenta todos los productos que bonifican las hipotecas.",
     amount: "Importe a Financiar",
@@ -240,7 +240,7 @@ const TEXTS = {
     delete: "Eliminar línea",
   },
   en: {
-    back: "Back to Tools",
+    back: "Back to Home",
     title: "Mortgage Offer Comparator",
     subtitle: "This tool compares mortgage offers computing nominal rate (TIN) and APR (TAE), taking into account all discount-linked products.",
     amount: "Amount to finance",

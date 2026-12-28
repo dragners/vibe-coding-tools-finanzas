@@ -158,7 +158,7 @@ export default function App() {
     <div style={styles.page}>
       <div style={styles.card}>
         <div style={styles.topRow}>
-          <a href="/" style={styles.link}>← Volver al índice</a>
+          <a href="/" style={styles.link}>← Volver a Inicio</a>
           <div style={styles.switch} role="group" aria-label="Selector de tema">
             <button
               type="button"
