@@ -609,40 +609,23 @@ export default function App() {
         <div className="page space-y-4">
           {/* ── Title ── */}
           <div>
-            <div className="flex flex-wrap items-center gap-3 mb-2">
-              <div className="heading grow">
-                <h1>{t.title}</h1>
-                <button className="expand cursor-pointer" aria-expanded={allOpen} onClick={toggleAll}>
+            <div className="heading">
+              <h1>{t.title}</h1>
+              <div className="heading-actions no-print">
+                <button type="button" className="expand" aria-expanded={allOpen} onClick={toggleAll}>
                   {allOpen ? label('Contraer detalles', 'Collapse details') : label('Mostrar todo', 'Expand all')}
                 </button>
+                <button type="button" className="share" onClick={onShare}>
+                  {t.shareLink}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onShare}
-                className="rounded-full border border-cyan-600 bg-cyan-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-cyan-700 hover:border-cyan-700 transition-colors no-print"
-              >
-                {t.shareLink}
-              </button>
             </div>
-            <p className="text-sm md:text-base text-gray-700">{t.subtitle}</p>
+            <p className="mt-2 text-sm md:text-base text-gray-700">{t.subtitle}</p>
             {shareUrl && (
-              <div className="mt-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600 no-print">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400">
-                  {t.shareReady}
-                </p>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <input
-                    type="text"
-                    value={shareUrl}
-                    readOnly
-                    className="min-w-0 flex-1 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs text-gray-700 shadow-sm"
-                  />
-                  {shareCopied && (
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                      {t.shareCopied}
-                    </span>
-                  )}
-                </div>
+              <div className="share-panel no-print" role="status">
+                <label htmlFor="share-url">{t.shareReady}</label>
+                <input id="share-url" type="text" value={shareUrl} readOnly onFocus={e => e.currentTarget.select()} />
+                {shareCopied && <span>{t.shareCopied}</span>}
               </div>
             )}
           </div>

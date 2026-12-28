@@ -550,14 +550,26 @@ export default function App() {
       <div className="page">
         <div className="heading">
           <h1>{t.title}</h1>
-          <button type="button" className="expand" onClick={toggleAll} aria-expanded={allOpen}>
-            {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
-          </button>
+          <div className="heading-actions no-print">
+            <button type="button" className="expand" onClick={toggleAll} aria-expanded={allOpen}>
+              {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
+            </button>
+            <button type="button" className="share" onClick={handleShareLink}>
+              {t.shareLink}
+            </button>
+          </div>
         </div>
         <p
           className="text-sm md:text-base text-gray-700 mb-6 mt-2"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(t.intro) }}
         />
+        {shareUrl && (
+          <div className="share-panel no-print" role="status">
+            <label htmlFor="share-url">{t.linkReady}</label>
+            <input id="share-url" type="text" value={shareUrl} readOnly onFocus={e => e.currentTarget.select()} />
+            {shareStatus === t.linkCopied && <span>{t.linkCopied}</span>}
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-6">
           <div className="calculator">
             <div className="space-y-4">
@@ -803,35 +815,6 @@ export default function App() {
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="mt-3">
-                  <button
-                    type="button"
-                    onClick={handleShareLink}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-cyan-600 text-cyan-700 hover:bg-cyan-50"
-                  >
-                    {t.shareLink}
-                  </button>
-                  {shareUrl ? (
-                    <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-                        {t.linkReady}
-                      </p>
-                      <div className="mt-3 flex flex-1 flex-wrap items-center gap-3">
-                        <input
-                          type="text"
-                          readOnly
-                          value={shareUrl}
-                          className="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs text-slate-700 shadow-sm"
-                        />
-                        {shareStatus === t.linkCopied ? (
-                          <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                            {t.linkCopied}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : null}
                 </div>
               </div>
             </aside>
