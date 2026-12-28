@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="622" viewBox="0 0 720 622">
+<title>¿Y si compro los tres fondos el mismo día?</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0.00" y="0.00" width="720.00" height="622.00" rx="18" fill="#0b233b"/>
+<text x="28.00" y="48.00" fill="#f6fbff" text-anchor="start" font-size="31" font-weight="700">¿Y si compro los tres fondos el mismo día?</text>
+<text x="28.00" y="86.00" fill="#c5d9ec" text-anchor="start" font-size="23" font-weight="400">Valor final frente a mi calendario del 26 y el 27</text>
+<text x="28.00" y="136.00" fill="#c5d9ec" text-anchor="start" font-size="22" font-weight="700">Día</text>
+<text x="273.00" y="136.00" fill="#c5d9ec" text-anchor="end" font-size="22" font-weight="700">Saldo final</text>
+<text x="690.00" y="136.00" fill="#c5d9ec" text-anchor="end" font-size="22" font-weight="700">Diferencia</text>
+<rect x="22.00" y="155.00" width="676.00" height="53.00" rx="7" fill="#1b3c58"/>
+<text x="28.00" y="190.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="700">26 y 27</text>
+<text x="273.00" y="190.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="700">81.687,90 €</text>
+<text x="690.00" y="190.00" fill="#f6fbff" text-anchor="end" font-size="22" font-weight="700">Referencia</text>
+<rect x="461.00" y="212.00" width="2.00" height="337.00" rx="0" fill="#6886a3"/>
+<text x="28.00" y="239.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">25</text>
+<text x="273.00" y="239.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.747,57 €</text>
+<rect x="462.00" y="220.00" width="67.43" height="19.00" rx="3" fill="#50e1d3"/>
+<text x="690.00" y="239.00" fill="#50e1d3" text-anchor="end" font-size="24" font-weight="700">+59,67 €</text>
+<text x="28.00" y="288.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">26</text>
+<text x="273.00" y="288.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.680,42 €</text>
+<rect x="453.55" y="269.00" width="8.45" height="19.00" rx="3" fill="#ffb68f"/>
+<text x="690.00" y="288.00" fill="#ffb68f" text-anchor="end" font-size="24" font-weight="700">−7,48 €</text>
+<text x="28.00" y="337.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">27</text>
+<text x="273.00" y="337.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.678,22 €</text>
+<rect x="451.06" y="318.00" width="10.94" height="19.00" rx="3" fill="#ffb68f"/>
+<text x="690.00" y="337.00" fill="#ffb68f" text-anchor="end" font-size="24" font-weight="700">−9,68 €</text>
+<text x="28.00" y="386.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">28</text>
+<text x="273.00" y="386.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.622,23 €</text>
+<rect x="387.79" y="367.00" width="74.21" height="19.00" rx="3" fill="#ffb68f"/>
+<text x="690.00" y="386.00" fill="#ffb68f" text-anchor="end" font-size="24" font-weight="700">−65,67 €</text>
+<text x="28.00" y="435.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">29</text>
+<text x="273.00" y="435.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.594,33 €</text>
+<rect x="356.27" y="416.00" width="105.73" height="19.00" rx="3" fill="#ffb68f"/>
+<text x="690.00" y="435.00" fill="#ffb68f" text-anchor="end" font-size="24" font-weight="700">−93,57 €</text>
+<text x="28.00" y="484.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">30</text>
+<text x="273.00" y="484.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.580,35 €</text>
+<rect x="340.47" y="465.00" width="121.53" height="19.00" rx="3" fill="#ffb68f"/>
+<text x="690.00" y="484.00" fill="#ffb68f" text-anchor="end" font-size="24" font-weight="700">−107,55 €</text>
+<text x="28.00" y="533.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="400">Último</text>
+<text x="273.00" y="533.00" fill="#f6fbff" text-anchor="end" font-size="24" font-weight="400">81.542,15 €</text>
+<rect x="297.31" y="514.00" width="164.69" height="19.00" rx="3" fill="#ffb68f"/>
+<text x="690.00" y="533.00" fill="#ffb68f" text-anchor="end" font-size="24" font-weight="700">−145,75 €</text>
+<rect x="28.00" y="563.00" width="664.00" height="1.00" rx="0" fill="#304d68"/>
+<text x="28.00" y="599.00" fill="#c5d9ec" text-anchor="start" font-size="21" font-weight="400">100 € por fondo al mes · Vanguard · Valor a 18 dic 2026</text>
+</g>
+</svg>
