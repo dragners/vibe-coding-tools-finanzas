@@ -3,15 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Herramientas financieras · Dragner</title>
-    <meta name="description" content="Colección de herramientas financieras creadas con vibe coding e IA." />
+    <title>Finanzas · David González</title>
+    <meta name="description" content="Calculadoras gratuitas y apuntes personales sobre ahorro, vivienda e inversión." />
     <link rel="canonical" href="https://finanzas.dragner.net/" />
     <meta name="theme-color" content="#0ea5e9" />
-
-    <!-- Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Favicon (SVG embebido) -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' ry='12' fill='%230ea5e9'/%3E%3Cpath d='M16 40 L28 28 L36 36 L48 24' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='24' r='3' fill='white'/%3E%3C/svg%3E" />
@@ -19,129 +14,41 @@
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Herramientas financieras · Dragner" />
-    <meta property="og:description" content="Colección de herramientas financieras creadas con vibe coding e IA." />
+    <meta property="og:title" content="Finanzas · David González" />
+    <meta property="og:description" content="Calculadoras gratuitas y apuntes personales sobre ahorro, vivienda e inversión." />
     <meta property="og:url" content="https://finanzas.dragner.net/" />
     <meta property="og:image" content="/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Herramientas financieras · Dragner" />
-    <meta name="twitter:description" content="Colección de herramientas financieras creadas con vibe coding e IA." />
+    <meta name="twitter:title" content="Finanzas · David González" />
+    <meta name="twitter:description" content="Calculadoras gratuitas y apuntes personales sobre ahorro, vivienda e inversión." />
     <meta name="twitter:image" content="/og-image.png" />
 
-    <style>
-      :root{
-        --bg:#eef6ff;           /* fondo suave azul */
-        --panel:#ffffff;        /* paneles claros */
-        --text:#0f172a;         /* texto principal */
-        --muted:#4b5b73;        /* texto secundario */
-        --border:#dbe7f5;       /* bordes suaves */
-        --accent:#0ea5e9;       /* acento azul */
-        --accent-strong:#0284c7;/* hover */
-        --ring:rgba(14,165,233,.3);
-        --shadow:0 14px 40px rgba(15,23,42,.08);
-        --topbar-bg:rgba(255,255,255,.92);
-        color-scheme: light;
-      }
-      html[data-theme="dark"]{
-        --bg:#01040d;
-        --panel:#0f172a;
-        --text:#e2e8f0;
-        --muted:#c2cfdf;
-        --border:#334155;
-        --accent:#22d3ee;
-        --accent-strong:#67e8f9;
-        --ring:rgba(34,211,238,.35);
-        --shadow:0 16px 42px rgba(2,6,23,.58);
-        --topbar-bg:rgba(2,6,23,.86);
-        color-scheme: dark;
-      }
-      *{box-sizing:border-box}
-      html,body{height:100%}
-      body{margin:0;font-family:'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; background:var(--bg); color:var(--text)}
-      .wrap{max-width:1100px;margin:0 auto;padding:24px}
-
-      /* Background */
-      .bg{
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        background:
-          radial-gradient(900px 600px at 8% 0%, rgba(14,165,233,.16), transparent 60%),
-          radial-gradient(900px 600px at 92% -10%, rgba(2,132,199,.12), transparent 60%),
-          linear-gradient(180deg, #eef6ff 0%, #f7fbff 60%, #eef6ff 100%),
-          linear-gradient(to bottom, rgba(15,23,42,.035) 1px, transparent 1px),
-          linear-gradient(to right, rgba(15,23,42,.035) 1px, transparent 1px);
-        background-size: auto, auto, 100% 100%, 28px 28px, 28px 28px;
-        background-position: center;
-      }
-      html[data-theme="dark"] .bg{
-        background:
-          radial-gradient(920px 640px at 8% -4%, rgba(34,211,238,.18), transparent 64%),
-          radial-gradient(980px 660px at 92% -16%, rgba(14,116,144,.24), transparent 62%),
-          linear-gradient(180deg, #01040d 0%, #030b1a 52%, #01040d 100%),
-          linear-gradient(to bottom, rgba(148,163,184,.16) 1px, transparent 1px),
-          linear-gradient(to right, rgba(148,163,184,.16) 1px, transparent 1px);
-        background-size: auto, auto, 100% 100%, 28px 28px, 28px 28px;
-      }
-
-      /* Topbar */
-      .topbar{position:sticky;top:0;background:var(--topbar-bg);backdrop-filter:saturate(120%) blur(8px);border-bottom:1px solid var(--border)}
-      .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-      .brand{font-weight:900;letter-spacing:.4px;font-size:clamp(20px,2.6vw,28px);text-transform:uppercase;color:var(--text)}
-      .brand .capslead{font-size:1.22em;line-height:0.9;display:inline-block}
-      .brand-word{display:inline-block;white-space:nowrap}
-
-      /* Controls */
-      .controls{display:inline-flex;align-items:center;gap:8px}
-      .control-switch{display:inline-flex;gap:4px;border:1px solid var(--border);border-radius:999px;background:var(--panel);padding:4px;box-shadow:0 6px 18px rgba(15,23,42,.06)}
-      .chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;border:none;border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;background:transparent;color:var(--text);user-select:none}
-      .chip-icon{padding:0;width:36px;min-width:36px}
-      .chip svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-      .chip[aria-pressed="true"]{background:var(--accent);color:#fff}
-      .chip:focus{outline:none;box-shadow:0 0 0 3px var(--ring)}
-
-      /* Centered layout */
-      main{display:grid;justify-items:center}
-      .hero{padding:42px 0 8px;text-align:center}
-      h1{font-size:clamp(28px,4vw,44px);margin:0 0 12px;line-height:1.06}
-      .sub{color:var(--muted);font-size:clamp(14px,1.8vw,17px);line-height:1.55;margin:0;max-width:80ch}
-      .sub p{margin:0 0 12px}
-      .sub p:last-child{margin-bottom:0}
-
-      /* Cards grid */
-      .apps{width:100%}
-      .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin:32px auto 0;max-width:900px}
-      .card{display:flex;align-items:center;gap:18px;text-decoration:none;background:var(--panel);border:1px solid transparent;border-radius:24px;padding:32px 26px;min-height:200px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;position:relative;box-shadow:var(--shadow)}
-      .card{justify-content:center;text-align:center}
-      .card > div{ text-align:center; margin: 0 auto; }
-      .card:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.4);box-shadow:0 18px 44px rgba(15,23,42,.12)}
-      .card .title{font-weight:800;margin:0 0 6px;font-size:20px;color:var(--text)}
-      .card .desc{margin:0;color:var(--muted);font-size:15px}
-      .card .pill{display:inline-block;background:rgba(14,165,233,.12);color:var(--accent-strong);border:1px solid rgba(14,165,233,.25);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;position:absolute;top:12px;right:12px;letter-spacing:.02em}
-      .card:last-child:nth-child(odd){grid-column:1 / -1;max-width:calc(50% - 11px);justify-self:center}
-
-      /* Footer */
-      footer{margin:44px 0 8px;color:var(--muted);text-align:center}
-      .more{font-size:16px;font-weight:400}
-      .ext{color:var(--accent-strong);text-decoration:none;font-weight:800}
-      .ext:hover{text-decoration:underline}
-
-      /* Responsive tweaks */
-      @media (max-width:520px){
-        .topbar-inner{flex-wrap:wrap;justify-content:center;padding-top:12px;padding-bottom:12px}
-        .controls{justify-content:center;flex-wrap:wrap}
-        .grid{grid-template-columns:1fr;max-width:520px}
-        .card{min-height:124px;padding:20px}
-        .card:last-child:nth-child(odd){max-width:100%;grid-column:auto}
-        .card .pill{position:static;margin:0 auto 8px;display:inline-block}
-      }
-    </style>
+    <link rel="preload" href="/notas/recientes.json" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/portada.css">
+    <script>
+      const root = document.documentElement;
+      const media = matchMedia('(prefers-color-scheme: dark)');
+      let theme, lang = 'es';
+      try {
+        theme = localStorage.getItem('finanzas.theme');
+        if (localStorage.getItem('finanzas.lang') === 'en') lang = 'en';
+      } catch {}
+      root.dataset.theme = theme || (media.matches ? 'dark' : 'light');
+      root.lang = lang;
+    </script>
+    <script src="/portada.js" defer></script>
   </head>
   <body>
-    <div class="bg" aria-hidden="true"></div>
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <div class="brand"><span data-i18n="title">Herramientas financieras</span></div>
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    </svg>
+    <header>
+      <div class="wrap topbar">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M1 27V16l7-4v15zm10 0V10l8-4v21zM22 27V5l8-4v26z"/></svg>
+          <span data-en="Finance">Finanzas</span><span class="dot">·</span>David González
+        </div>
         <div class="controls">
           <div class="control-switch theme-switch" role="group" aria-label="Selector de tema">
             <button class="chip chip-icon" id="chip-theme-light" aria-label="Tema claro" aria-pressed="true">
@@ -172,271 +79,92 @@
     </header>
 
     <main class="wrap">
-      <section class="hero">
-        
-        <div class="sub" data-i18n="subtitle">
-          <p>En esta colección reúno mis dos pasiones: <em>las finanzas personales y la tecnología</em>. Todas las herramientas se apoyan en la IA para construir <strong>mejor, más rápido e intuitivo</strong>.</p>
-          <p>Encontrarás recursos <strong>claros y prácticos</strong> para tu día a día, pensados para aprender, planificar y avanzar con <em>confianza</em> en las finanzas personales.</p>
-          <p>Todos los recursos son <strong>100% gratuitos</strong> y totalmente privados. <em>No almacenamos</em> ningún tipo de dato personal, ni cookies; el único objetivo es acercar las herramientas necesarias al usuario mediante tecnología.</p>
-        </div>
-      </section>
-
-      <section class="apps">
-        <div class="grid">
-          <!-- Apps visibles -->
-          <a class="card" href="/portfoliocreator/">
-            <div>
-              <div class="pill" data-i18n="portfolio_badge">Planificador</div>
-              <h2 class="title" data-i18n="portfolio_title">Planificador de Cartera de Inversion</h2>
-              <p class="desc" data-i18n="portfolio_desc">Planifica una cartera de inversion pasiva basada principalmente en fondos indexados, aprovechando la fiscalidad de los fondos en España.</p>
-            </div>
+      <h1 data-en="Financial tools">Herramientas financieras</h1>
+      <p class="intro" data-en="Free calculators and personal notes on savings, housing and investing.">Calculadoras gratuitas y apuntes personales sobre ahorro, vivienda e inversión.</p>
+      <div class="columns">
+        <section>
+          <h2 data-en="Calculators and funds">Calculadoras y fondos</h2>
+          <div class="tools">
+            <a href="/portfoliocreator/">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11H10Z M13 2v9h9a10 10 0 0 0-9-9Z"/></svg>
+              <div>
+                <h3 data-en="Portfolio planner">Planificador de cartera</h3>
+                <p data-en="Allocate your portfolio across index funds.">Distribuye tu inversión entre fondos indexados.</p>
+              </div>
+            </a>
+            <a href="/listadofondos/">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16h17 M8 15v-4m5 4V6m5 9V9"/></svg>
+              <div>
+                <h3 data-en="Funds and pension plans">Fondos y planes</h3>
+                <p data-en="Compare returns, risk and fees.">Consulta rentabilidad, riesgo y comisiones.</p>
+              </div>
+            </a>
+            <a href="/fondoemergencia/">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M8 12l3 3 5-6"/></svg>
+              <div>
+                <h3 data-en="Emergency fund">Fondo de emergencia</h3>
+                <p data-en="Estimate how many months of expenses to cover.">Estima cuántos meses de gastos cubrir.</p>
+              </div>
+            </a>
+            <a href="/comparadorhipotecas/">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h14V10M9 17l6-6M9 11h.1M15 17h.1"/></svg>
+              <div>
+                <h3 data-en="Mortgage comparison">Comparador de hipotecas</h3>
+                <p data-en="Compare offers with and without discounts.">Compara ofertas con y sin bonificaciones.</p>
+              </div>
+            </a>
+            <a href="/comprarvsalquilar/">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16v-6m5 6v-4m5 4V8m5 8V5M3 7l5-3 5 1 7-3"/></svg>
+              <div>
+                <h3 data-en="Buy or rent">Comprar o alquilar</h3>
+                <p data-en="Find out when buying a home pays off.">Calcula cuándo compensa comprar vivienda.</p>
+              </div>
+            </a>
+            <a href="/planvsfondo/">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h18M4 9l8-6 8 6M5 12v8m5-8v8m5-8v8m4-8v8M3 21h18"/></svg>
+              <div>
+                <h3 data-en="Pension plan or investment fund">Plan de pensiones o fondo</h3>
+                <p data-en="Compare outcomes after tax under 2026 rules.">Compara el resultado neto con el IRPF de 2026.</p>
+              </div>
+            </a>
+          </div>
+        </section>
+        <section class="posts">
+          <h2 id="post-title">Notas, Reflexiones y Análisis</h2>
+          <div id="recent"></div>
+          <a id="all" href="/notas/">
+            <svg aria-hidden="true"><use href="#book"/></svg>
+            <span data-en="View all posts">Ver todos los posts</span>
+            <svg aria-hidden="true"><use href="#arrow"/></svg>
           </a>
-
-          <a class="card" href="/fondoemergencia/">
-            <div>
-              <div class="pill" data-i18n="emergency_badge">Calculadora</div>
-              <h2 class="title" data-i18n="emergency_title">Fondo de Emergencia</h2>
-              <p class="desc" data-i18n="emergency_desc">Calcula cuántos meses de gastos esenciales deberías cubrir según tu situación familiar y laboral.</p>
-            </div>
-          </a>
-
-          <a class="card" href="/listadofondos/">
-            <div>
-              <div class="pill" data-i18n="fund_badge">Listado</div>
-              <h2 class="title" data-i18n="fund_title">Listado de Fondos y Planes de Pensiones</h2>
-              <p class="desc" data-i18n="fund_desc">Consulta rentabilidades, ratio Sharpe, volatilidad y TER de mis fondos y planes favoritos.</p>
-            </div>
-          </a>
-
-          <a class="card" href="/comparadorhipotecas/">
-            <div>
-              <div class="pill" data-i18n="comp_badge">Comparador</div>
-              <h2 class="title" data-i18n="comp_title">Comparador de Ofertas de Hipoteca</h2>
-              <p class="desc" data-i18n="comp_desc">Compara fácilmente las ofertas de hipotecas, teniendo en cuenta todos los productos que bonifican las hipotecas.</p>
-            </div>
-          </a>
-
-          <a class="card" href="/planvsfondo/">
-            <div>
-              <div class="pill" data-i18n="calc_badge">Calculadora</div>
-              <h2 class="title" data-i18n="calc_title">Plan de Pensiones vs Fondo de Inversión</h2>
-              <p class="desc" data-i18n="calc_desc">Compara el neto a recibir al invertir en plan de pensiones o fondo, con tramos IRPF estatales y autonómicos 2026, rescates parciales y rescate total.</p>
-            </div>
-          </a>
-
-          <a class="card" href="/comprarvsalquilar/">
-            <div>
-              <div class="pill" data-i18n="buyrent_badge">Calculadora</div>
-              <h2 class="title" data-i18n="buyrent_title">¿Comprar o Alquilar?</h2>
-              <p class="desc" data-i18n="buyrent_desc">Calcula en qué año comprar supera a alquilar e invertir la diferencia, con impuestos por Comunidad Autónoma y MSCI World.</p>
-            </div>
-          </a>
-
-          <!-- App de ejemplo oculta: no se muestra -->
-          <!--
-          <a class="card" href="/ejemplo/">
-            <div>
-              <div class="pill">Ejemplo</div>
-              <h2 class="title">Herramienta de ejemplo</h2>
-              <p class="desc">Plantilla mínima para nuevas apps.</p>
-            </div>
-          </a>
-          -->
-        </div>
-      </section>
-
-      <footer>
-        <p data-i18n="disclaimer">Las herramientas y los artículos de esta web tienen fines informativos y no constituyen asesoramiento financiero.</p>
-        <p class="more"><span data-i18n="footer_text">© David Gonzalez, si quieres saber más sobre mí, visita</span> <a class="ext" href="https://dragner.net/" target="_blank" rel="noopener"><strong>dragner.net</strong></a></p>
-      </footer>
+        </section>
+      </div>
     </main>
-
-    <script>
-      const LANG_STORAGE_KEY = 'finanzas.lang';
-      const THEME_STORAGE_KEY = 'finanzas.theme';
-      const I18N = {
-        es:{
-          title:'Herramientas financieras',
-          subtitle:'<p>En esta colección reúno mis dos pasiones: <em>las finanzas personales y la tecnología</em>. Todas las herramientas se apoyan en la IA para construir <strong>mejor, más rápido e intuitivo</strong>.</p><p>Encontrarás recursos <strong>claros y prácticos</strong> para tu día a día, pensados para aprender, planificar y avanzar con <em>confianza</em> en las finanzas personales.</p><p>Todos los recursos son <strong>100% gratuitos</strong> y totalmente privados. <em>No almacenamos</em> ningún tipo de dato personal, ni cookies; el único objetivo es acercar las herramientas necesarias al usuario mediante tecnología.</p>',
-          disclaimer:'Las herramientas y los artículos de esta web tienen fines informativos y no constituyen asesoramiento financiero.',
-          portfolio_badge:'Planificador',
-          portfolio_title:'Planificador de Cartera de Inversion',
-          portfolio_desc:'Planifica una cartera de inversion pasiva basada principalmente en fondos indexados, aprovechando la fiscalidad de los fondos en España.',
-          emergency_badge:'Calculadora',
-          emergency_title:'Fondo de Emergencia',
-          emergency_desc:'Calcula cuántos meses de gastos esenciales deberías cubrir según tu situación familiar y laboral.',
-          calc_badge:'Calculadora',
-          calc_title:'Plan de Pensiones vs Fondo de Inversión',
-          calc_desc:'Compara el neto a recibir al invertir en plan de pensiones o fondo, con tramos IRPF estatales y autonómicos 2026, rescates parciales y rescate total.',
-          comp_badge:'Comparador',
-          comp_title:'Comparador de Ofertas de Hipoteca',
-          comp_desc:'Compara fácilmente las ofertas de hipotecas, teniendo en cuenta todos los productos que bonifican las hipotecas.',
-          fund_badge:'Listado',
-          fund_title:'Listado de Fondos y Planes de Pensiones',
-          fund_desc:'Consulta rentabilidades, ratio Sharpe, volatilidad y TER de mis fondos y planes favoritos.',
-          buyrent_badge:'Calculadora',
-          buyrent_title:'¿Comprar o Alquilar?',
-          buyrent_desc:'Calcula en qué año comprar supera a alquilar e invertir la diferencia, con impuestos por Comunidad Autónoma y MSCI World.',
-          footer_text:'© David Gonzalez, si quieres saber más sobre mí, visita'
-        },
-        en:{
-          title:'Financial tools',
-          subtitle:'<p>This collection brings together my two passions: <em>personal finance and technology</em>. All tools leverage AI to build <strong>better, faster, and more intuitive</strong>.</p><p>You will find <strong>clear and practical</strong> resources for everyday use, designed to help you learn, plan, and move forward with <em>confidence</em> in personal finance.</p><p>All resources are <strong>100% free</strong> and fully private. <em>We do not store</em> any personal data; the only goal is to bring the right tools to the user through technology.</p>',
-          disclaimer:'The tools and articles on this site are for informational purposes only and do not constitute financial advice.',
-          portfolio_badge:'Planner',
-          portfolio_title:'Investment Portfolio Planner',
-          portfolio_desc:'Plan a passive investment portfolio mainly with index funds, taking advantage of Spanish fund tax benefits.',
-          emergency_badge:'Calculator',
-          emergency_title:'Emergency Fund',
-          emergency_desc:'Estimate how many months of essential expenses you should cover based on your household and job stability.',
-          calc_badge:'Calculator',
-          calc_title:'Pension Plan vs Investment Fund',
-          calc_desc:'Compare net outcomes for pension plans vs funds with 2026 state/regional tax brackets, partial withdrawals and lump sum.',
-          comp_badge:'Comparator',
-          comp_title:'Mortgage Offer Comparator',
-          comp_desc:'Easily compare mortgage offers, accounting for all discount-linked products.',
-          fund_badge:'Screener',
-          fund_title:'Fund & Pension Plan Screener',
-          fund_desc:'Track returns, Sharpe ratio, volatility and TER for my favourite funds and pension plans.',
-          buyrent_badge:'Calculator',
-          buyrent_title:'Buy or Rent?',
-          buyrent_desc:'Calculate the year when buying beats renting and investing the difference, with region-specific Spanish taxes and MSCI World.',
-          footer_text:'© David Gonzalez, want to know more about me? Visit'
-        }
-      };
-
-      const els = {
-        title: document.querySelector('[data-i18n="title"]'),
-        subtitle: document.querySelector('[data-i18n="subtitle"]'),
-        portfolio_badge: document.querySelector('[data-i18n="portfolio_badge"]'),
-        portfolio_title: document.querySelector('[data-i18n="portfolio_title"]'),
-        portfolio_desc: document.querySelector('[data-i18n="portfolio_desc"]'),
-        emergency_badge: document.querySelector('[data-i18n="emergency_badge"]'),
-        emergency_title: document.querySelector('[data-i18n="emergency_title"]'),
-        emergency_desc: document.querySelector('[data-i18n="emergency_desc"]'),
-        calc_badge: document.querySelector('[data-i18n="calc_badge"]'),
-        calc_title: document.querySelector('[data-i18n="calc_title"]'),
-        calc_desc: document.querySelector('[data-i18n="calc_desc"]'),
-        comp_badge: document.querySelector('[data-i18n="comp_badge"]'),
-        comp_title: document.querySelector('[data-i18n="comp_title"]'),
-        comp_desc: document.querySelector('[data-i18n="comp_desc"]'),
-        fund_badge: document.querySelector('[data-i18n="fund_badge"]'),
-        fund_title: document.querySelector('[data-i18n="fund_title"]'),
-        fund_desc: document.querySelector('[data-i18n="fund_desc"]'),
-        buyrent_badge: document.querySelector('[data-i18n="buyrent_badge"]'),
-        buyrent_title: document.querySelector('[data-i18n="buyrent_title"]'),
-        buyrent_desc: document.querySelector('[data-i18n="buyrent_desc"]'),
-        footer_text: document.querySelector('[data-i18n="footer_text"]'),
-        chipThemeLight: document.getElementById('chip-theme-light'),
-        chipThemeDark: document.getElementById('chip-theme-dark'),
-        chipEs: document.getElementById('chip-es'),
-        chipEn: document.getElementById('chip-en'),
-        themeColor: document.querySelector('meta[name="theme-color"]')
-      };
-
-      function applyLang(lang){
-        const t = I18N[lang] || I18N.es;
-        document.documentElement.lang = lang;
-        document.title = (lang==='en'?'Financial tools · Dragner':'Herramientas financieras · Dragner');
-
-        // Update meta description
-        const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) {
-          const desc = lang === 'en'
-            ? 'Collection of financial tools created with vibe coding and AI.'
-            : 'Colección de herramientas financieras creadas con vibe coding e IA.';
-          metaDesc.setAttribute('content', desc);
-        }
-
-        els.title.textContent = stripHTML(t.title);
-        stylizeBrand(els.title);
-        els.subtitle.innerHTML = t.subtitle;
-        if(els.portfolio_badge) els.portfolio_badge.textContent = stripHTML(t.portfolio_badge);
-        if(els.portfolio_title) els.portfolio_title.textContent = stripHTML(t.portfolio_title);
-        if(els.portfolio_desc) els.portfolio_desc.textContent = stripHTML(t.portfolio_desc);
-        if(els.emergency_badge) els.emergency_badge.textContent = stripHTML(t.emergency_badge);
-        if(els.emergency_title) els.emergency_title.textContent = stripHTML(t.emergency_title);
-        if(els.emergency_desc) els.emergency_desc.textContent = stripHTML(t.emergency_desc);
-        if(els.calc_badge) els.calc_badge.textContent = stripHTML(t.calc_badge);
-        if(els.calc_title) els.calc_title.textContent = stripHTML(t.calc_title);
-        if(els.calc_desc) els.calc_desc.textContent = stripHTML(t.calc_desc);
-        if(els.comp_badge) els.comp_badge.textContent = stripHTML(t.comp_badge);
-        if(els.comp_title) els.comp_title.textContent = stripHTML(t.comp_title);
-        if(els.comp_desc) els.comp_desc.textContent = stripHTML(t.comp_desc);
-        if(els.fund_badge) els.fund_badge.textContent = stripHTML(t.fund_badge);
-        if(els.fund_title) els.fund_title.textContent = stripHTML(t.fund_title);
-        if(els.fund_desc) els.fund_desc.textContent = stripHTML(t.fund_desc);
-        if(els.buyrent_badge) els.buyrent_badge.textContent = stripHTML(t.buyrent_badge);
-        if(els.buyrent_title) els.buyrent_title.textContent = stripHTML(t.buyrent_title);
-        if(els.buyrent_desc) els.buyrent_desc.textContent = stripHTML(t.buyrent_desc);
-        document.querySelector('[data-i18n="disclaimer"]').textContent = t.disclaimer;
-        els.footer_text.textContent = stripHTML(t.footer_text);
-        localStorage.setItem(LANG_STORAGE_KEY, lang);
-        els.chipEs.setAttribute('aria-pressed', String(lang==='es'));
-        els.chipEn.setAttribute('aria-pressed', String(lang==='en'));
-        els.chipThemeLight.setAttribute('aria-label', lang === 'es' ? 'Tema claro' : 'Light theme');
-        els.chipThemeDark.setAttribute('aria-label', lang === 'es' ? 'Tema oscuro' : 'Dark theme');
-      }
-
-      function getStoredThemeChoice(){
-        const stored = localStorage.getItem(THEME_STORAGE_KEY);
-        return stored === 'light' || stored === 'dark' ? stored : null;
-      }
-
-      function getSystemTheme(){
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-
-      function applyTheme(themeChoice){
-        const resolved = themeChoice || getSystemTheme();
-        document.documentElement.dataset.theme = resolved;
-        document.documentElement.style.colorScheme = resolved;
-        if (els.themeColor) {
-          els.themeColor.setAttribute('content', resolved === 'dark' ? '#0f172a' : '#0ea5e9');
-        }
-        els.chipThemeLight.setAttribute('aria-pressed', String(resolved === 'light'));
-        els.chipThemeDark.setAttribute('aria-pressed', String(resolved === 'dark'));
-      }
-
-      function stripHTML(s){ const div=document.createElement('div'); div.innerHTML=s; return div.textContent||div.innerText||''; }
-
-      function stylizeBrand(el){
-        if(!el) return;
-        const txt = (el.textContent||'').trim();
-        if(!txt) return;
-        const html = txt.split(/\s+/).map(w => w ? '<span class="brand-word"><span class="capslead">'+w[0]+'</span>'+w.slice(1)+'</span>' : '').join(' ');
-        el.innerHTML = html;
-      }
-
-      let themeChoice = getStoredThemeChoice();
-      const onSystemThemeChange = () => {
-        if (!themeChoice) {
-          applyTheme(themeChoice);
-        }
-      };
-      const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
-      if (themeMedia.addEventListener) {
-        themeMedia.addEventListener('change', onSystemThemeChange);
-      } else {
-        themeMedia.addListener(onSystemThemeChange);
-      }
-
-      const saved = localStorage.getItem(LANG_STORAGE_KEY) || 'es';
-      applyLang(saved);
-      applyTheme(themeChoice);
-
-      els.chipEs.addEventListener('click', ()=>applyLang('es'));
-      els.chipEn.addEventListener('click', ()=>applyLang('en'));
-      els.chipThemeLight.addEventListener('click', () => {
-        themeChoice = 'light';
-        localStorage.setItem(THEME_STORAGE_KEY, themeChoice);
-        applyTheme(themeChoice);
-      });
-      els.chipThemeDark.addEventListener('click', () => {
-        themeChoice = 'dark';
-        localStorage.setItem(THEME_STORAGE_KEY, themeChoice);
-        applyTheme(themeChoice);
-      });
-    </script>
+    <footer>
+      <div class="wrap bottom">
+        <div>
+          <strong>© David González</strong> · <a href="https://dragner.net/" target="_blank" rel="noopener">dragner.net</a>
+          <p data-en="For information only. This is not financial advice.">Contenido informativo. No constituye asesoramiento financiero.</p>
+        </div>
+        <div class="privacy">
+          <strong>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+            <span data-en="100% free and private">100% gratuita y privada</span>
+          </strong>
+          <p data-en="We don’t store your financial data or use cookies.">No guardamos tus datos financieros ni usamos cookies.</p>
+        </div>
+      </div>
+    </footer>
+    <template id="post">
+      <a>
+        <img alt="">
+        <div>
+          <time></time>
+          <h3></h3>
+          <p></p>
+          <span><b></b><svg aria-hidden="true"><use href="#arrow"/></svg></span>
+        </div>
+      </a>
+    </template>
   </body>
 </html>
