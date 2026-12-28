@@ -49,12 +49,12 @@ function formatPct(n: number, locale: string, decimals = 2): string {
 const TEXTS = {
   es: {
     back: 'Volver a Inicio',
-    title: '¿Comprar o Alquilar?',
-    subtitle: 'Calcula en qué año comprar una vivienda supera financieramente a alquilar e invertir la diferencia. Adaptado a la fiscalidad española con impuestos por Comunidad Autónoma.',
+    title: 'Comprar o alquilar',
+    subtitle: 'Compara el patrimonio neto de comprar o alquilar e invertir la diferencia, año a año.',
     langES: 'ES',
     langEN: 'EN',
-    shareLink: 'Link permanente',
-    shareCopied: 'Link copiado',
+    shareLink: 'Compartir',
+    shareCopied: 'Enlace copiado',
     shareReady: 'Listo para compartir',
     // Property
     propertyTitle: 'Propiedad',
@@ -78,13 +78,13 @@ const TEXTS = {
     community: 'Comunidad (mensual)',
     insurance: 'Seguro hogar (anual)',
     // Rent
-    rentTitle: 'Alquiler e Inversión',
+    rentTitle: 'Alquiler e inversión',
     monthlyRent: 'Alquiler mensual',
     rentIncrease: 'Subida anual del alquiler',
     msciReturn: 'Rentabilidad MSCI World',
     msciInfo: 'Rentabilidad nominal anual supuesta para la inversión. Introduce el rendimiento esperado después de comisiones y antes de IRPF.',
     // Tax
-    taxTitle: 'Impuestos de Compra',
+    taxTitle: 'Impuestos de compra',
     purchaseTax: 'Impuesto de compra',
     fiscalValue: 'Valor fiscal del inmueble (€)',
     fiscalValueInfo: 'Opcional. Introduce el valor de referencia u otro valor fiscal aplicable si supera el precio. Afecta al ITP o AJD.',
@@ -135,8 +135,8 @@ const TEXTS = {
     totalRentPaid: 'Alquiler total pagado',
     capGainsTaxRent: 'Plusvalía MSCI (impuesto)',
     netPortfolio: 'Patrimonio neto (alquiler)',
-    buyAdvantage: 'Comprar Gana',
-    rentAdvantage: 'Alquilar Gana',
+    buyAdvantage: 'Ventaja de comprar',
+    rentAdvantage: 'Ventaja de alquilar',
     // Notes
     notesTitle: 'Notas',
     notes: [
@@ -156,7 +156,7 @@ const TEXTS = {
     subtitle: 'Calculate the year when buying a home beats renting and investing the difference. Adapted to Spanish tax system with region-specific taxes.',
     langES: 'ES',
     langEN: 'EN',
-    shareLink: 'Permanent link',
+    shareLink: 'Share',
     shareCopied: 'Link copied',
     shareReady: 'Ready to share',
     propertyTitle: 'Property',
@@ -300,7 +300,7 @@ function InfoTip({ content, label = 'Info', side = 'bottom', className = '' }: {
 function ChartTooltipContent({ active, payload, label, locale, t }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-white/95 backdrop-blur border border-gray-200 rounded-xl p-3 shadow-lg text-xs">
+    <div className="bg-white border border-gray-200 rounded-xl p-3 shadow-lg text-xs">
       <p className="font-semibold mb-1">{t.exitYear}: {label}</p>
       {payload.map((entry: any, i: number) => (
         <p key={i} style={{ color: entry.color }} className="flex justify-between gap-4">
@@ -422,6 +422,18 @@ export default function App() {
 
   const [reinvestmentExemption, setReinvestmentExemption] = useState(false);
   const [exitYear, setExitYear] = useState(10);
+  const [panels, setPanels] = useState({ property: false, costs: false, notes: false });
+  const allOpen = Object.values(panels).every(Boolean);
+  const toggleAll = () => setPanels({ property: !allOpen, costs: !allOpen, notes: !allOpen });
+  const panelProps = (key: keyof typeof panels) => ({
+    open: panels[key],
+    onToggle: (event: React.SyntheticEvent<HTMLDetailsElement>) => {
+      const open = event.currentTarget.open;
+      setPanels(prev => prev[key] === open ? prev : { ...prev, [key]: open });
+    },
+  });
+  const label = (spanish: string, english: string) => lang === 'es' ? spanish : english;
+
   const [shareUrl, setShareUrl] = useState('');
   const [shareCopied, setShareCopied] = useState(false);
   const skipIbiSync = useRef(false);
@@ -533,29 +545,15 @@ export default function App() {
 
   // ─── Render ─────────────────────────────────────────────────
   const notesArr = t.notes;
+  const comparisonLabel = !exitData || exitData.buyAdvantage === 0
+    ? label('Empate', 'Tie')
+    : exitData.buyAdvantage > 0 ? t.buyAdvantage : t.rentAdvantage;
 
   return (
     <>
-      <div className="relative min-h-screen text-gray-900">
-        <style>{`
-          .landing-bg{position:fixed;inset:0;z-index:-1;background:
-            radial-gradient(900px 600px at 10% 0%,rgba(14,165,233,.12),transparent 60%),
-            radial-gradient(900px 600px at 90% -10%,rgba(2,132,199,.10),transparent 60%),
-            linear-gradient(180deg,#fff 0%,#f8fbff 60%,#fff 100%),
-            linear-gradient(to bottom,rgba(15,23,42,.04) 1px,transparent 1px),
-            linear-gradient(to right,rgba(15,23,42,.04) 1px,transparent 1px);
-            background-size:auto,auto,100% 100%,24px 24px,24px 24px;background-position:center}
-          html[data-theme="dark"] .landing-bg{background:
-            radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.20), transparent 62%),
-            radial-gradient(900px 600px at 90% -10%, rgba(8,47,73,.55), transparent 62%),
-            linear-gradient(180deg,#020617 0%,#0f172a 60%,#020617 100%),
-            linear-gradient(to bottom, rgba(148,163,184,.10) 1px, transparent 1px),
-            linear-gradient(to right, rgba(148,163,184,.10) 1px, transparent 1px)}
-        `}</style>
-        <div className="landing-bg" aria-hidden="true" />
-
+      <div className="screen">
         {/* ── Header ── */}
-        <div className="sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-gray-200">
+        <div className="topbar bg-white/80 backdrop-blur border-b border-gray-200">
           <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
             <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-600 hover:text-cyan-700 hover:underline">
               <span aria-hidden="true">&larr;</span>{t.back}
@@ -608,23 +606,37 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto p-6 space-y-6">
+        <div className="page space-y-4">
           {/* ── Title ── */}
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl md:text-4xl font-extrabold">{t.title}</h1>
-              <button type="button" onClick={onShare}
-                className="rounded-full border border-cyan-600 bg-cyan-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-cyan-700 hover:border-cyan-700 transition-colors no-print">
+            <div className="flex flex-wrap items-center gap-3 mb-2">
+              <div className="heading grow">
+                <h1>{t.title}</h1>
+                <button className="expand cursor-pointer" aria-expanded={allOpen} onClick={toggleAll}>
+                  {allOpen ? label('Contraer detalles', 'Collapse details') : label('Mostrar todo', 'Expand all')}
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={onShare}
+                className="rounded-full border border-cyan-600 bg-cyan-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-cyan-700 hover:border-cyan-700 transition-colors no-print"
+              >
                 {t.shareLink}
               </button>
             </div>
             <p className="text-sm md:text-base text-gray-700">{t.subtitle}</p>
             {shareUrl && (
               <div className="mt-3 rounded-2xl border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600 no-print">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400">{t.shareReady}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+                  {t.shareReady}
+                </p>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <input type="text" value={shareUrl} readOnly
-                    className="min-w-[260px] flex-1 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs text-gray-700 shadow-sm" />
+                  <input
+                    type="text"
+                    value={shareUrl}
+                    readOnly
+                    className="min-w-0 flex-1 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs text-gray-700 shadow-sm"
+                  />
                   {shareCopied && (
                     <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
                       {t.shareCopied}
@@ -634,155 +646,404 @@ export default function App() {
               </div>
             )}
           </div>
-
-          {/* ── Input Cards ── */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Property */}
-            <div className="bg-white rounded-2xl shadow p-4 space-y-3">
-              <h2 className="font-semibold text-lg">{t.propertyTitle}</h2>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.homePrice}</label>
-                <div className="relative">
-                  <input type="number" className="w-full border rounded-xl p-2 pr-8 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                    value={homePrice} onChange={e => setHomePrice(clamp(Number(e.target.value) || 0, 0, 10_000_000))} min={0} step={5000} />
-                  <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">&euro;</span>
+          <div className="calculator">
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl shadow p-4 space-y-3">
+                <h2 className="font-semibold text-lg">{t.propertyTitle}</h2>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.homePrice}</label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      className="w-full border rounded-xl p-2 pr-8 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      aria-label={t.homePrice}
+                      value={homePrice}
+                      onChange={(e) => setHomePrice(clamp(Number(e.target.value) || 0, 0, 10_000_000))}
+                      min={0}
+                      step={5000}
+                    />
+                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">
+                      &euro;
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div>
-                <label htmlFor="fiscal-value" className="block text-sm font-medium mb-1">
-                  {t.fiscalValue} <InfoTip content={t.fiscalValueInfo} />
-                </label>
-                <input id="fiscal-value" type="number" min={0} max={50_000_000} step={1000}
-                  className="w-full border rounded-xl p-2" value={fiscalValue || ''}
-                  onChange={event => setFiscalValue(clamp(Number(event.target.value) || 0, 0, 50_000_000))} />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.downPayment}</label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={5} max={100} step={1} value={downPaymentPct}
-                    onChange={e => setDownPaymentPct(Number(e.target.value))} />
-                  <span className="text-sm font-medium w-12 text-right">{downPaymentPct}%</span>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.downPayment}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="range"
+                      className="flex-1 accent-cyan-600"
+                      min={5}
+                      max={100}
+                      step={1}
+                      aria-label={t.downPayment}
+                      value={downPaymentPct}
+                      onChange={(e) => setDownPaymentPct(Number(e.target.value))}
+                    />
+                    <span className="text-sm font-medium w-12 text-right">{downPaymentPct}%</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">{formatEUR(downPayment, locale)}</p>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{formatEUR(downPayment, locale)}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.homeType}</label>
-                <div className="flex gap-2">
-                  {(['used', 'new'] as HomeType[]).map(ht => (
-                    <label key={ht} className="cursor-pointer flex-1">
-                      <input type="radio" name="homeType" className="sr-only peer" checked={homeType === ht} onChange={() => setHomeType(ht)} />
-                      <span className="block text-center text-sm py-1.5 rounded-lg border border-gray-300 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 select-none">
-                        {ht === 'new' ? t.homeTypeNew : t.homeTypeUsed}
-                      </span>
-                    </label>
-                  ))}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.homeType}</label>
+                  <div className="flex gap-2">
+                    {(['used', 'new'] as HomeType[]).map((ht) => (
+                      <label key={ht} className="cursor-pointer flex-1">
+                        <input
+                          type="radio"
+                          name="homeType"
+                          className="sr-only peer"
+                          checked={homeType === ht}
+                          onChange={() => setHomeType(ht)}
+                        />
+                        <span className="block text-center text-sm py-1.5 rounded-lg border border-gray-300 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 select-none">
+                          {ht === 'new' ? t.homeTypeNew : t.homeTypeUsed}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.ccaa}</label>
-                <select className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                  value={ccaaId} onChange={e => setCcaaId(e.target.value)}>
-                  {CCAA_LIST.map(c => (
-                    <option key={c.id} value={c.id}>{c.name[lang]}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.appreciation}</label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={-10} max={10} step={0.5} value={appreciationPct}
-                    onChange={e => setAppreciationPct(Number(e.target.value))} />
-                  <span className="text-sm font-medium w-12 text-right">{appreciationPct.toFixed(1)}%</span>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.ccaa}</label>
+                  <select
+                    className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                    aria-label={t.ccaa}
+                    value={ccaaId}
+                    onChange={(e) => setCcaaId(e.target.value)}
+                  >
+                    {CCAA_LIST.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name[lang]}
+                      </option>
+                    ))}
+                  </select>
                 </div>
+                <details {...panelProps('property')}>
+                  <summary className="cursor-pointer">
+                    {label('Valor fiscal, revalorización y venta', 'Tax value, appreciation and sale')}
+                  </summary>
+                  <div className="space-y-3 pt-3">
+                    <div>
+                      <label htmlFor="fiscal-value" className="block text-sm font-medium mb-1">
+                        {t.fiscalValue} <InfoTip content={t.fiscalValueInfo} />
+                      </label>
+                      <input
+                        id="fiscal-value"
+                        type="number"
+                        min={0}
+                        max={50_000_000}
+                        step={1000}
+                        className="w-full border rounded-xl p-2"
+                        value={fiscalValue || ''}
+                        onChange={(event) => setFiscalValue(clamp(Number(event.target.value) || 0, 0, 50_000_000))}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t.appreciation}</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="range"
+                          className="flex-1 accent-cyan-600"
+                          min={-10}
+                          max={10}
+                          step={0.5}
+                          aria-label={t.appreciation}
+                          value={appreciationPct}
+                          onChange={(e) => setAppreciationPct(Number(e.target.value))}
+                        />
+                        <span className="text-sm font-medium w-12 text-right">{appreciationPct.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 inline-flex items-center gap-1">
+                        {t.sellingCosts}
+                        <InfoTip content={t.sellingCostsInfo} />
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="range"
+                          className="flex-1 accent-cyan-600"
+                          min={0}
+                          max={10}
+                          step={0.5}
+                          aria-label={t.sellingCosts}
+                          value={sellingCostPct}
+                          onChange={(e) => setSellingCostPct(Number(e.target.value))}
+                        />
+                        <span className="text-sm font-medium w-12 text-right">{sellingCostPct.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                  </div>
+                </details>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 inline-flex items-center gap-1">
-                  {t.sellingCosts}
-                  <InfoTip content={t.sellingCostsInfo} />
-                </label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0} max={10} step={0.5} value={sellingCostPct}
-                    onChange={e => setSellingCostPct(Number(e.target.value))} />
-                  <span className="text-sm font-medium w-12 text-right">{sellingCostPct.toFixed(1)}%</span>
+              <div className="bg-white rounded-2xl shadow p-4 space-y-3">
+                <h2 className="font-semibold text-lg">{t.mortgageTitle}</h2>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.tin}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="range"
+                      className="flex-1 accent-cyan-600"
+                      min={0.5}
+                      max={8}
+                      step={0.05}
+                      aria-label={t.tin}
+                      value={tinPct}
+                      onChange={(e) => setTinPct(Number(e.target.value))}
+                    />
+                    <span className="text-sm font-medium w-14 text-right">{tinPct.toFixed(2)}%</span>
+                  </div>
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{t.term}</label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="range"
+                      className="flex-1 accent-cyan-600"
+                      min={5}
+                      max={40}
+                      step={1}
+                      aria-label={t.term}
+                      value={termYears}
+                      onChange={(e) => {
+                        setTermYears(Number(e.target.value));
+                        setExitYear(Math.min(exitYear, Number(e.target.value)));
+                      }}
+                    />
+                    <span className="text-sm font-medium w-16 text-right">
+                      {termYears} {t.years}
+                    </span>
+                  </div>
+                </div>
+                <details {...panelProps('costs')}>
+                  <summary className="cursor-pointer">
+                    {label('IBI y gastos de propiedad', 'IBI and ownership costs')}
+                  </summary>
+                  <div className="space-y-3 pt-3">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 inline-flex items-center gap-1">
+                        {t.ibi}
+                        <InfoTip content={t.ibiInfo} />
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="range"
+                          className="flex-1 accent-cyan-600"
+                          min={0}
+                          max={2}
+                          step={0.05}
+                          aria-label={t.ibi}
+                          value={ibiPct}
+                          onChange={(e) => setIbiPct(Number(e.target.value))}
+                        />
+                        <span className="text-sm font-medium w-14 text-right">{ibiPct.toFixed(2)}%</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 inline-flex items-center gap-1">
+                        {t.maintenance}
+                        <InfoTip content={t.maintenanceInfo} />
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="range"
+                          className="flex-1 accent-cyan-600"
+                          min={0}
+                          max={3}
+                          step={0.1}
+                          aria-label={t.maintenance}
+                          value={maintenancePct}
+                          onChange={(e) => setMaintenancePct(Number(e.target.value))}
+                        />
+                        <span className="text-sm font-medium w-14 text-right">{maintenancePct.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t.community}</label>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          className="w-full border rounded-xl p-2 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                          aria-label={t.community}
+                          value={communityMonthly}
+                          onChange={(e) => setCommunityMonthly(clamp(Number(e.target.value) || 0, 0, 2000))}
+                          min={0}
+                          step={10}
+                        />
+                        <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none text-sm">
+                          &euro;/m
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t.insurance}</label>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          className="w-full border rounded-xl p-2 pr-14 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                          aria-label={t.insurance}
+                          value={insuranceAnnual}
+                          onChange={(e) => setInsuranceAnnual(clamp(Number(e.target.value) || 0, 0, 10000))}
+                          min={0}
+                          step={50}
+                        />
+                        <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none text-sm">
+                          &euro;/{lang === 'es' ? 'año' : 'yr'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </details>
               </div>
             </div>
-
-            {/* Mortgage */}
-            <div className="bg-white rounded-2xl shadow p-4 space-y-3">
-              <h2 className="font-semibold text-lg">{t.mortgageTitle}</h2>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.tin}</label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0.5} max={8} step={0.05} value={tinPct}
-                    onChange={e => setTinPct(Number(e.target.value))} />
-                  <span className="text-sm font-medium w-14 text-right">{tinPct.toFixed(2)}%</span>
+            <aside className="space-y-4">
+              <div className="result" aria-live="polite">
+                <div>
+                  {label(
+                    'Primer año en que comprar iguala o supera al alquiler',
+                    'First year buying matches or beats renting',
+                  )}
+                </div>
+                <strong>{breakEvenYear ? label('Año ', 'Year ') + breakEvenYear : t.noBreakEven}</strong>
+                <div>
+                  {t.summaryMonthly} · {formatEUR(monthlyMortgage, locale)} <span> / </span> {t.totalUpfront} ·{' '}
+                  {formatEUR(totalUpfront, locale)}
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.term}</label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={5} max={40} step={1} value={termYears}
-                    onChange={e => { setTermYears(Number(e.target.value)); setExitYear(Math.min(exitYear, Number(e.target.value))); }} />
-                  <span className="text-sm font-medium w-16 text-right">{termYears} {t.years}</span>
+              <div className="bg-white rounded-2xl shadow p-4">
+                <h2>{label('Patrimonio neto por año', 'Net worth by year')}</h2>
+                <div className="plot w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart
+                      data={chartData}
+                      onClick={(e: any) => {
+                        if (e?.activeLabel) setExitYear(Number(e.activeLabel));
+                      }}
+                      margin={{ top: 22, right: 12, left: -6, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" />
+                      <XAxis
+                        dataKey="year"
+                        tick={{ fill: 'var(--muted)', fontSize: 12 }}
+                        label={{
+                          value: lang === 'es' ? 'Año' : 'Year',
+                          position: 'insideBottomRight',
+                          offset: -5,
+                          fontSize: 12,
+                        }}
+                      />
+                      <YAxis
+                        tick={{ fill: 'var(--muted)', fontSize: 11 }}
+                        tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`}
+                        label={{ value: '€', position: 'insideTopLeft', offset: -5, fontSize: 12 }}
+                      />
+                      <Tooltip
+                        content={(props: any) => <ChartTooltipContent {...props} locale={locale} t={t} />}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      <Area
+                        isAnimationActive={false}
+                        type="monotone"
+                        dataKey="buy"
+                        name={t.chartBuyLine}
+                        fill="#0891b220"
+                        stroke="#0891b2"
+                        strokeWidth={2.5}
+                        dot={false}
+                      />
+                      <Area
+                        isAnimationActive={false}
+                        type="monotone"
+                        strokeDasharray="6 3"
+                        dataKey="rent"
+                        name={t.chartRentLine}
+                        fill="#10b98120"
+                        stroke="#10b981"
+                        strokeWidth={2.5}
+                        dot={false}
+                      />
+                      <ReferenceLine
+                        x={clampedExitYear}
+                        stroke="var(--muted)"
+                        strokeDasharray="6 4"
+                        strokeWidth={2}
+                        label={{
+                          value: `${lang === 'es' ? 'Año' : 'Y'}${clampedExitYear}`,
+                          position: 'top',
+                          fontSize: 11,
+                          fill: 'var(--muted)',
+                        }}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 inline-flex items-center gap-1">
-                  {t.ibi}
-                  <InfoTip content={t.ibiInfo} />
-                </label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0} max={2} step={0.05} value={ibiPct}
-                    onChange={e => setIbiPct(Number(e.target.value))} />
-                  <span className="text-sm font-medium w-14 text-right">{ibiPct.toFixed(2)}%</span>
+                <div className="mt-3 flex items-center gap-3">
+                  <label className="text-sm font-medium text-gray-700 whitespace-nowrap">{t.exitYear}:</label>
+                  <input
+                    type="range"
+                    className="flex-1 accent-cyan-600"
+                    min={1}
+                    max={termYears}
+                    step={1}
+                    aria-label={t.exitYear}
+                    value={clampedExitYear}
+                    onChange={(e) => setExitYear(Number(e.target.value))}
+                  />
+                  <span className="text-lg font-bold text-cyan-700 w-10 text-center">{clampedExitYear}</span>
                 </div>
+                {exitData && (
+                  <div className="highlight">
+                    <div className="paired">
+                      <div>
+                        {t.chartBuyLine}
+                        <b>{formatEUR(exitData.netWorthBuy, locale)}</b>
+                      </div>
+                      <div>
+                        {t.chartRentLine}
+                        <b>{formatEUR(exitData.netPortfolioAfterTax, locale)}</b>
+                      </div>
+                    </div>
+                    <div className="mt-2 font-semibold">
+                      {comparisonLabel} · {formatEUR(Math.abs(exitData.buyAdvantage), locale)}
+                    </div>
+                  </div>
+                )}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 inline-flex items-center gap-1">
-                  {t.maintenance}
-                  <InfoTip content={t.maintenanceInfo} />
-                </label>
-                <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0} max={3} step={0.1} value={maintenancePct}
-                    onChange={e => setMaintenancePct(Number(e.target.value))} />
-                  <span className="text-sm font-medium w-14 text-right">{maintenancePct.toFixed(1)}%</span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.community}</label>
-                <div className="relative">
-                  <input type="number" className="w-full border rounded-xl p-2 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                    value={communityMonthly} onChange={e => setCommunityMonthly(clamp(Number(e.target.value) || 0, 0, 2000))} min={0} step={10} />
-                  <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none text-sm">&euro;/m</span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">{t.insurance}</label>
-                <div className="relative">
-                  <input type="number" className="w-full border rounded-xl p-2 pr-14 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                    value={insuranceAnnual} onChange={e => setInsuranceAnnual(clamp(Number(e.target.value) || 0, 0, 10000))} min={0} step={50} />
-                  <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none text-sm">&euro;/{lang === 'es' ? 'año' : 'yr'}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Rent & Invest */}
+            </aside>
+          </div>
+          <div className="calculator costs">
             <div className="bg-white rounded-2xl shadow p-4 space-y-3">
               <h2 className="font-semibold text-lg">{t.rentTitle}</h2>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t.monthlyRent}</label>
                 <div className="relative">
-                  <input type="number" className="w-full border rounded-xl p-2 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                    value={monthlyRent} onChange={e => setMonthlyRent(clamp(Number(e.target.value) || 0, 0, 20000))} min={0} step={50} />
-                  <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none text-sm">&euro;/m</span>
+                  <input
+                    type="number"
+                    className="w-full border rounded-xl p-2 pr-12 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                    aria-label={t.monthlyRent}
+                    value={monthlyRent}
+                    onChange={(e) => setMonthlyRent(clamp(Number(e.target.value) || 0, 0, 20000))}
+                    min={0}
+                    step={50}
+                  />
+                  <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none text-sm">
+                    &euro;/m
+                  </span>
                 </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t.rentIncrease}</label>
                 <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={0} max={10} step={0.5} value={rentIncreasePct}
-                    onChange={e => setRentIncreasePct(Number(e.target.value))} />
+                  <input
+                    type="range"
+                    className="flex-1 accent-cyan-600"
+                    min={0}
+                    max={10}
+                    step={0.5}
+                    aria-label={t.rentIncrease}
+                    value={rentIncreasePct}
+                    onChange={(e) => setRentIncreasePct(Number(e.target.value))}
+                  />
                   <span className="text-sm font-medium w-12 text-right">{rentIncreasePct.toFixed(1)}%</span>
                 </div>
               </div>
@@ -792,18 +1053,33 @@ export default function App() {
                   <InfoTip content={t.msciInfo} />
                 </label>
                 <div className="flex items-center gap-2">
-                  <input type="range" className="flex-1 accent-cyan-600" min={-15} max={15} step={0.5} value={msciReturnPct}
-                    onChange={e => setMsciReturnPct(Number(e.target.value))} />
+                  <input
+                    type="range"
+                    className="flex-1 accent-cyan-600"
+                    min={-15}
+                    max={15}
+                    step={0.5}
+                    aria-label={t.msciReturn}
+                    value={msciReturnPct}
+                    onChange={(e) => setMsciReturnPct(Number(e.target.value))}
+                  />
                   <span className="text-sm font-medium w-14 text-right">{msciReturnPct.toFixed(1)}%</span>
                 </div>
               </div>
-
-              {/* Tax section */}
-              <hr className="border-gray-200 my-2" />
-              <h3 className="font-semibold text-sm text-gray-600">{t.taxTitle}</h3>
-              <div className="text-sm space-y-1.5">
+            </div>
+            <div className="bg-white rounded-2xl shadow p-4 space-y-3">
+              <h2>{t.taxTitle}</h2>
+              <div className="text-sm space-y-3">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">{t.purchaseTax} ({purchaseTaxLabel}: {purchaseTaxDetail})</span>
+                  <span>
+                    {t.downPayment} · {downPaymentPct}%
+                  </span>
+                  <strong>{formatEUR(downPayment, locale)}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">
+                    {t.purchaseTax} ({purchaseTaxLabel}: {purchaseTaxDetail})
+                  </span>
                   <span className="font-medium">{formatEUR(purchaseTax, locale)}</span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -812,13 +1088,21 @@ export default function App() {
                     <InfoTip content={t.notaryCostInfo} />
                   </span>
                   <div className="flex items-center gap-1">
-                    <input type="number" className="w-16 border rounded-lg px-2 py-0.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                      value={notaryCostPct} onChange={e => setNotaryCostPct(clamp(Number(e.target.value) || 0, 0, 10))} min={0} max={10} step={0.5} />
+                    <input
+                      type="number"
+                      className="w-16 border rounded-lg px-2 py-0.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                      aria-label={t.notaryCost}
+                      value={notaryCostPct}
+                      onChange={(e) => setNotaryCostPct(clamp(Number(e.target.value) || 0, 0, 10))}
+                      min={0}
+                      max={10}
+                      step={0.5}
+                    />
                     <span className="text-gray-500 text-xs">%</span>
                     <span className="font-medium ml-1">{formatEUR(notaryCost, locale)}</span>
                   </div>
                 </div>
-                <div className="flex justify-between font-semibold border-t pt-1.5">
+                <div className="flex justify-between font-semibold highlight">
                   <span className="inline-flex items-center gap-1">
                     {t.totalUpfront}
                     <InfoTip content={t.totalUpfrontInfo} />
@@ -833,13 +1117,25 @@ export default function App() {
                 </label>
                 <div className="flex gap-2">
                   <label className="cursor-pointer flex-1">
-                    <input type="radio" name="reinvest" className="sr-only peer" checked={reinvestmentExemption} onChange={() => setReinvestmentExemption(true)} />
+                    <input
+                      type="radio"
+                      name="reinvest"
+                      className="sr-only peer"
+                      checked={reinvestmentExemption}
+                      onChange={() => setReinvestmentExemption(true)}
+                    />
                     <span className="block text-center text-xs py-1.5 rounded-lg border border-gray-300 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 select-none">
                       {t.reinvestmentYes}
                     </span>
                   </label>
                   <label className="cursor-pointer flex-1">
-                    <input type="radio" name="reinvest" className="sr-only peer" checked={!reinvestmentExemption} onChange={() => setReinvestmentExemption(false)} />
+                    <input
+                      type="radio"
+                      name="reinvest"
+                      className="sr-only peer"
+                      checked={!reinvestmentExemption}
+                      onChange={() => setReinvestmentExemption(false)}
+                    />
                     <span className="block text-center text-xs py-1.5 rounded-lg border border-gray-300 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 select-none">
                       {t.reinvestmentNo}
                     </span>
@@ -848,7 +1144,9 @@ export default function App() {
               </div>
             </div>
           </div>
-
+          <h2>
+            {label('Al final del plazo', 'At the end of the term')} · {termYears} {t.years}
+          </h2>
           {/* ── Summary Cards ── */}
           {finalData && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -876,44 +1174,6 @@ export default function App() {
               </div>
             </div>
           )}
-
-          {/* ── Chart ── */}
-          <div className="bg-white rounded-2xl shadow p-4">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="font-semibold text-lg">{t.chartTitle}</h2>
-              <div className="text-sm text-gray-600">
-                {t.breakEvenYear}: {breakEvenYear ? (
-                  <span className="font-bold text-cyan-700">{lang === 'es' ? 'Año' : 'Year'} {breakEvenYear}</span>
-                ) : (
-                  <span className="text-amber-600 font-medium">{t.noBreakEven}</span>
-                )}
-              </div>
-            </div>
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={chartData}
-                  onClick={(e: any) => { if (e?.activeLabel) setExitYear(Number(e.activeLabel)); }}
-                  style={{ cursor: 'pointer' }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="year" tick={{ fontSize: 12 }} label={{ value: lang === 'es' ? 'Año' : 'Year', position: 'insideBottomRight', offset: -5, fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${(v / 1000).toFixed(0)}k`}
-                    label={{ value: '€', position: 'insideTopLeft', offset: -5, fontSize: 12 }} />
-                  <Tooltip content={(props: any) => <ChartTooltipContent {...props} locale={locale} t={t} />} />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Area type="monotone" dataKey="buy" name={t.chartBuyLine} fill="#0891b220" stroke="#0891b2" strokeWidth={2.5} dot={false} />
-                  <Area type="monotone" dataKey="rent" name={t.chartRentLine} fill="#10b98120" stroke="#10b981" strokeWidth={2.5} dot={false} />
-                  <ReferenceLine x={clampedExitYear} stroke="#475569" strokeDasharray="6 4" strokeWidth={2}
-                    label={{ value: `${lang === 'es' ? 'Año' : 'Y'}${clampedExitYear}`, position: 'top', fontSize: 11, fill: '#475569' }} />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="mt-3 flex items-center gap-3">
-              <label className="text-sm font-medium text-gray-700 whitespace-nowrap">{t.exitYear}:</label>
-              <input type="range" className="flex-1 accent-cyan-600" min={1} max={termYears} step={1} value={clampedExitYear}
-                onChange={e => setExitYear(Number(e.target.value))} />
-              <span className="text-lg font-bold text-cyan-700 w-10 text-center">{clampedExitYear}</span>
-            </div>
-          </div>
 
           {/* ── Exit Analysis ── */}
           {exitData && (
@@ -974,7 +1234,7 @@ export default function App() {
               <div className={`rounded-2xl shadow px-6 pt-3 pb-5 text-center ${exitData.buyAdvantage >= 0 ? 'bg-cyan-50 border-2 border-cyan-300' : 'bg-emerald-50 border-2 border-emerald-300'}`}>
                 <h3 className="comparison-dark-label font-semibold text-gray-700 mb-1">{t.comparison} &mdash; {t.atYear} {clampedExitYear}</h3>
                 <p className={`text-2xl font-extrabold mb-3 ${exitData.buyAdvantage >= 0 ? 'text-cyan-700' : 'text-emerald-600'}`}>
-                  {exitData.buyAdvantage >= 0 ? t.buyAdvantage : t.rentAdvantage}
+                  {comparisonLabel}
                 </p>
                 <div className="grid grid-cols-3 gap-4 text-sm">
                   <div>
@@ -997,15 +1257,15 @@ export default function App() {
           )}
 
           {/* ── Notes ── */}
-          <div className="text-xs text-gray-600 leading-relaxed">
-            <p className="mb-1 font-medium">{t.notesTitle}</p>
+          <details {...panelProps('notes')} className="text-xs text-gray-600 leading-relaxed">
+            <summary>{t.notesTitle}</summary>
             <ul className="list-disc ml-5 space-y-1">
               {notesArr.map((note, i) => (
                 <li key={i}>{note}</li>
               ))}
               <li><a className="underline" href="https://www.hacienda.gob.es/es-ES/Areas%20Tematicas/Financiacion%20Autonomica/Paginas/Tributacion-Autonomica-2026.aspx">{lang === 'es' ? 'Hacienda: tributación autonómica 2026' : 'Spanish Treasury: 2026 regional taxes'}</a></li>
             </ul>
-          </div>
+          </details>
 
           {/* ── Footer ── */}
           <div className="text-base md:text-lg text-gray-500 mt-6">
