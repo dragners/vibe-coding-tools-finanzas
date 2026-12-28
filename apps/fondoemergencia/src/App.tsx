@@ -67,8 +67,8 @@ const texts = {
     useRecommended: 'Usar recomendado',
     emergencyFundTitle: 'Fondo de Emergencia',
     recommendationsTitle: 'Recomendaciones',
+    benchmark: 'usa como referencia de 3 a 6 meses de gastos esenciales.',
     recommendationsList: [
-      'Finanzas para Todos usa como referencia de 3 a 6 meses de gastos esenciales.',
       'La duración estimada del paro ajusta el objetivo, que sigue cubriendo el gasto esencial completo.',
       'Mantén una parte del fondo disponible de inmediato para usar de un momento a otro.',
       'Mantén el dinero en productos líquidos y de bajo riesgo, como cuentas de ahorro de disponibilidad inmediata.',
@@ -123,8 +123,8 @@ const texts = {
     useRecommended: 'Use recommended',
     emergencyFundTitle: 'Emergency Fund',
     recommendationsTitle: 'Recommendations',
+    benchmark: 'uses 3 to 6 months of essential expenses as a general benchmark.',
     recommendationsList: [
-      'Finanzas para Todos uses 3 to 6 months of essential expenses as a general benchmark.',
       'Estimated benefit duration adjusts the target, which still covers all essential spending.',
       'Keep part of the fund immediately available so you can use it right away.',
       'Keep the fund in liquid, low-risk products such as instant-access savings accounts.',
@@ -945,6 +945,18 @@ export default function App() {
           <div className="rounded-2xl bg-white p-4 shadow">
             <h3 className="text-lg font-semibold text-gray-900">{t.recommendationsTitle}</h3>
             <ul className="mt-3 space-y-2 text-sm text-gray-700">
+              <li className="flex items-start gap-2">
+                <span className="mt-[2px] text-cyan-600">•</span>
+                <span>
+                  <a
+                    className="text-cyan-700 underline"
+                    href="https://www.finanzasparatodos.es/propositos-financieros-para-2026-crear-un-fondo-de-emergencia-e-invertir-a-largo-plazo"
+                  >
+                    Finanzas para Todos
+                  </a>{' '}
+                  {t.benchmark}
+                </span>
+              </li>
               {t.recommendationsList.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <span className="mt-[2px] text-cyan-600">•</span>
@@ -952,9 +964,6 @@ export default function App() {
                 </li>
               ))}
             </ul>
-            <a className="mt-2 inline-block text-sm text-cyan-700 underline" href="https://www.finanzasparatodos.es/propositos-financieros-para-2026-crear-un-fondo-de-emergencia-e-invertir-a-largo-plazo">
-              {lang === 'es' ? 'Referencia de Finanzas para Todos' : 'Finanzas para Todos guidance'}
-            </a>
 
             <div className="keep-light-panel mt-6 rounded-2xl border border-cyan-200 bg-cyan-50 p-5 text-sm text-cyan-900">
               <p className="text-[15px] font-semibold text-cyan-900">{t.referralTitle}</p>
