@@ -1,0 +1,79 @@
+/* Paleta y controles de la portada. */
+:root {
+  color-scheme: light;
+  --bg: #f2f7fd;
+  --page-background: radial-gradient(800px 500px at 9% 0%, #0ea5e913, transparent), var(--bg);
+  --surface: #fff;
+  --ink: #10203b;
+  --muted: #50637c;
+  --line: #d7e4f1;
+  --link: #0369a1;
+  --soft: #e0f2fe;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #040b18;
+  --surface: #0f1b30;
+  --ink: #eaf2ff;
+  --muted: #afc3db;
+  --line: #293d57;
+  --link: #67e8f9;
+  --soft: #12324c;
+}
+
+.screen .topbar { background: var(--surface); border-bottom: 1px solid var(--line) }
+.screen .topbar > div, .page { width: min(1080px, 92%); margin-inline: auto; padding-inline: 0 }
+.topbar > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 76px;
+  padding-block: 12px;
+}
+.topbar a { color: var(--link) }
+.screen h1 {
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  letter-spacing: -.045em;
+  line-height: 1.18;
+  text-wrap: pretty;
+  font-weight: 720;
+}
+.page { padding-block: clamp(24px, 3.5vw, 44px) 36px }
+.appearance-controls { display: flex; align-items: center; gap: 8px }
+:is(.topbar, .appearance-controls) [role=group] {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+:is(.topbar, .appearance-controls) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 44px;
+  border: 0 solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 700;
+  transition: background-color .15s, color .15s;
+}
+:is(.topbar, .appearance-controls) button:has(svg) { min-width: 36px }
+:is(.topbar, .appearance-controls) button:hover { background: var(--bg) }
+:is(.topbar, .appearance-controls) button[aria-pressed=true] { color: var(--link); background: var(--soft) }
+:is(.topbar, .appearance-controls) :focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+@media (max-width: 760px) {
+  .screen .topbar > div { min-height: 66px }
+  :is(.topbar, .appearance-controls) button,
+  :is(.topbar, .appearance-controls) button:has(svg) { min-width: 30px; width: 32px; padding-inline: 3px }
+}
+@media (max-width: 380px) {
+  .topbar > div { justify-content: center; gap: 6px }
+}

@@ -1,38 +1,18 @@
-/* Paleta y controles de la portada. */
-:root {
-  color-scheme: light;
-  --bg: #f2f7fd;
-  --surface: #fff;
-  --ink: #10203b;
-  --muted: #50637c;
-  --line: #d7e4f1;
-  --link: #0369a1;
-  --soft: #e0f2fe;
-}
-:root[data-theme=dark] {
-  color-scheme: dark;
-  --bg: #040b18;
-  --surface: #0f1b30;
-  --ink: #eaf2ff;
-  --muted: #afc3db;
-  --line: #293d57;
-  --link: #67e8f9;
-  --soft: #12324c;
-}
+@import "./header.css";
+
 body {
-  background: radial-gradient(800px 500px at 9% 0%, #0ea5e913, transparent), var(--bg);
+  background: var(--page-background);
   color: var(--ink);
   font: 16px/1.5 system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .screen { min-height: 100vh; font-variant-numeric: tabular-nums }
-.screen :is(h1, h2, h3) { letter-spacing: -.03em; line-height: 1.18; text-wrap: pretty; font-weight: 720 }
-.screen h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); letter-spacing: -.045em }
+.screen :is(h2, h3) { letter-spacing: -.03em; line-height: 1.18; text-wrap: pretty; font-weight: 720 }
 .screen h2 { font-size: 1.22rem }
 .screen :is(.text-gray-900, .text-gray-800, .text-gray-700, .text-slate-800) { color: var(--ink) }
 .screen :is(.text-gray-600, .text-gray-500, .text-gray-400, .text-slate-600, .text-slate-400) { color: var(--muted) }
 .screen :is(.text-cyan-600, .text-cyan-700, .text-cyan-900) { color: var(--link) }
-.screen :is(.bg-white, .topbar) { background: var(--surface) }
+.screen .bg-white { background: var(--surface) }
 .screen :is(.bg-gray-50, .bg-slate-50) { background: var(--bg) }
 .screen :is(.bg-cyan-50, .plan-table-title, .comparison-head-cell) { background: var(--soft); color: var(--ink) }
 .screen :is(.border, .border-b, .border-t, th, td, tr, hr) { border-color: var(--line) }
@@ -42,14 +22,8 @@ body {
   padding: clamp(16px, 2.1vw, 24px);
   box-shadow: 0 6px 22px #10203b06;
 }
-.screen .topbar > div, .page { width: min(1080px, 92%); margin-inline: auto; padding-inline: 0 }
-.topbar > div, .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
-.topbar > div { min-height: 76px }
-.topbar [role=group] { border-radius: 999px; box-shadow: none }
-.topbar button { border-radius: 14px; font-weight: 700 }
-.topbar button:hover { background: var(--bg) }
-.topbar button[aria-pressed=true], .expand { color: var(--link); background: var(--soft) }
-.page { padding-block: clamp(24px, 3.5vw, 44px) 36px }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.expand { color: var(--link); background: var(--soft) }
 .heading-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
 .heading-actions button { font-weight: 600; font-size: .875rem; border-radius: 22px; padding: 10px 16px }
 .expand:hover { text-decoration: underline }
@@ -119,9 +93,4 @@ body {
   .calculator aside { display: contents }
   .calculator aside > .result { order: -1 }
   .calculator aside > div { margin-block: 0 }
-  .screen .topbar > div { min-height: 66px }
-  .topbar button { min-width: 30px; width: 32px; padding-inline: 3px }
-}
-@media (max-width: 380px) {
-  .topbar > div { justify-content: center; gap: 6px }
 }
