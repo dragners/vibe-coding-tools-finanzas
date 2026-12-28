@@ -1,0 +1,96 @@
+@import "./header.css";
+
+body {
+  background: var(--page-background);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.screen { min-height: 100vh; font-variant-numeric: tabular-nums }
+.screen :is(h2, h3) { letter-spacing: -.03em; line-height: 1.18; text-wrap: pretty; font-weight: 720 }
+.screen h2 { font-size: 1.22rem }
+.screen :is(.text-gray-900, .text-gray-800, .text-gray-700, .text-slate-800) { color: var(--ink) }
+.screen :is(.text-gray-600, .text-gray-500, .text-gray-400, .text-slate-600, .text-slate-400) { color: var(--muted) }
+.screen :is(.text-cyan-600, .text-cyan-700, .text-cyan-900) { color: var(--link) }
+.screen .bg-white { background: var(--surface) }
+.screen :is(.bg-gray-50, .bg-slate-50) { background: var(--bg) }
+.screen :is(.bg-cyan-50, .plan-table-title, .comparison-head-cell) { background: var(--soft); color: var(--ink) }
+.screen :is(.border, .border-b, .border-t, th, td, tr, hr) { border-color: var(--line) }
+.screen .bg-white.shadow {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: clamp(16px, 2.1vw, 24px);
+  box-shadow: 0 6px 22px #10203b06;
+}
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.expand { color: var(--link); background: var(--soft) }
+.heading-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.heading-actions button { font-weight: 600; font-size: .875rem; border-radius: 22px; padding: 10px 16px }
+.expand:hover { text-decoration: underline }
+.expand:disabled { display: none }
+.share { background: #0369a1; color: white; transition: background-color .15s }
+.share:hover { background: #075985 }
+.share-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block: 12px 20px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.share-panel input { flex: 1 1 230px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 20px }
+.share-panel span { color: var(--link); font-weight: 600 }
+@media print { .no-print { display: none } }
+.screen details { padding-top: 12px; border-top: 1px solid var(--line) }
+.screen summary { color: var(--link); font-size: .9rem; font-weight: 600; padding-block: 4px }
+.screen :is(input:not(.sr-only), select) { min-width: 0; max-width: 100%; accent-color: #0284c7 }
+.screen :is(input:not([type=range]), select) { background-color: var(--surface); color: var(--ink) }
+.screen input[type=range] { height: 24px; cursor: pointer }
+.screen input:disabled { opacity: .6 }
+.screen input[aria-invalid=true] { border-color: #ef4444 }
+.screen select { white-space: normal }
+.screen .bg-cyan-600:not([aria-pressed]), .screen .peer:checked + span { background: #0369a1; color: white }
+.screen :focus-visible, .screen .peer:focus-visible + span { outline: 2px solid var(--link); outline-offset: 3px }
+.screen [role=tooltip] { width: min(255px, 74vw); white-space: normal }
+.screen :is(th, td) { min-width: 100px }
+
+.calculator, .offers, .paired { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.calculator { grid-template-columns: minmax(0, .92fr) minmax(0, 1.28fr) }
+.offers { align-items: start }
+.paired { gap: 12px }
+.highlight { background: var(--soft); border-radius: 12px; padding: 14px; font-size: .875rem }
+.result {
+  border-radius: 17px;
+  background: linear-gradient(115deg, #102744, #103b5b);
+  color: #d0e7fd;
+  padding: clamp(18px, 2.4vw, 28px);
+  font-size: .95rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.result strong {
+  display: block;
+  font-weight: 740;
+  font-size: clamp(1.85rem, 4vw, 2.65rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  color: white;
+  margin-block: 6px;
+}
+@media (min-width: 761px) {
+  .result { position: sticky; top: 12px; z-index: 5 }
+}
+@media (max-width: 760px) {
+  .heading h1 { width: 100% }
+  .heading-actions { gap: 8px }
+  .heading-actions button { padding: 10px 13px }
+  .calculator, .offers { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .calculator aside { display: contents }
+  .calculator aside > .result { order: -1 }
+  .calculator aside > div { margin-block: 0 }
+}
