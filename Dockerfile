@@ -26,6 +26,7 @@ RUN --mount=type=cache,target=/root/.npm \
     (cd apps/fondoemergencia && npm ci)
 
 # Copia fuentes y build
+COPY apps/shared/ ./apps/shared/
 COPY apps/planvsfondo/ ./apps/planvsfondo/
 COPY apps/comparadorhipotecas/ ./apps/comparadorhipotecas/
 COPY apps/listadofondos/ ./apps/listadofondos/

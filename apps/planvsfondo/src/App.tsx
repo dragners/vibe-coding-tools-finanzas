@@ -127,7 +127,7 @@ function InfoTip({ text, className = "", lang }: { text: string; className?: str
 const TEXTS = {
   es: {
     back: "Volver a Inicio",
-    title: "Calculadora Plan de Pensiones vs Fondo",
+    title: "Plan de pensiones o fondo",
     intro: "Compara el valor a la jubilación y el importe neto de los rescates de un <b>plan de pensiones</b> y un <b>fondo de inversión</b> con el IRPF de 2026.",
     region: "Comunidad Autónoma",
     salary: "Salario bruto anual actual",
@@ -148,7 +148,7 @@ const TEXTS = {
     pensionNetPrev: "Pensión pública neta prevista:",
     effectiveSavingRate: "Ahorro efectivo sobre la aportación:",
     annualIRPFSaving: "Ahorro IRPF anual por aportar al plan:",
-    shareLink: "Link permanente",
+    shareLink: "Compartir",
     linkReady: "Enlace listo para compartir",
     linkCopied: "Enlace copiado",
     retirementValue: "Valor a la jubilación",
@@ -212,7 +212,7 @@ const TEXTS = {
     pensionNetPrev: "Expected net public pension:",
     effectiveSavingRate: "Effective saving on the contribution:",
     annualIRPFSaving: "Annual income tax saving from plan contribution:",
-    shareLink: "Permanent link",
+    shareLink: "Share",
     linkReady: "Link ready to share",
     linkCopied: "Link copied",
     retirementValue: "Value at retirement",
@@ -313,6 +313,10 @@ export default function App() {
   const t = TEXTS[lang];
   const locale = lang === 'es' ? 'es-ES' : 'en-US';
   const activeTheme = resolveTheme(themeChoice);
+  const label = (spanish: string, english: string) => lang === "es" ? spanish : english;
+  const [allOpen, setAllOpen] = useState(false);
+  const toggleAll = () => setAllOpen(open => !open);
+  const [annualWithdrawal, setAnnualWithdrawal] = useState(0);
   const fmt = (n: number) => fmtEUR(n, locale);
   const fmtDur = (months: number) => formatDuration(months, lang);
   const hasLoadedParams = useRef(false);
@@ -357,6 +361,8 @@ export default function App() {
     if (typeof window === "undefined" || hasLoadedParams.current) return;
     hasLoadedParams.current = true;
     const params = new URLSearchParams(window.location.search);
+    const withdrawalParam = Number(params.get("withdrawal"));
+    if (WITHDRAWALS.some(amount => amount === withdrawalParam)) setAnnualWithdrawal(withdrawalParam);
     const urlLang = params.get("lang");
     if (urlLang === "es" || urlLang === "en") {
       setLang(urlLang);
@@ -406,6 +412,8 @@ export default function App() {
     if (typeof window === "undefined") return "";
     const url = new URL(window.location.href);
     url.searchParams.set("lang", lang);
+    if (annualWithdrawal) url.searchParams.set("withdrawal", String(annualWithdrawal));
+    else url.searchParams.delete("withdrawal");
     url.searchParams.set("region", region);
     url.searchParams.set("salary", salaryInput);
     url.searchParams.set("planType", planType);
@@ -456,6 +464,7 @@ export default function App() {
   const scenarios = useMemo(() => {
     const common = { pension, region, rate, contributionYears: years };
     return WITHDRAWALS.map(targetNet => ({
+      targetNet,
       plan: simulateWithdrawals({ ...common, targetNet, startPlan: planFV, fundContribution: reinvestContribution }),
       fund: simulateWithdrawals({ ...common, targetNet, startPlan: 0, fundContribution: contribution }),
     }));
@@ -468,35 +477,14 @@ export default function App() {
     </>
   );
 
+  const selected = scenarios.find(row => row.targetNet === annualWithdrawal);
+  const withdrawals = selected ? [selected.plan, selected.fund] : [planLump, fundLump];
+  const difference = withdrawals[0].totalNet - withdrawals[1].totalNet;
+  const maxGross = Math.max(1, ...withdrawals.map(row => row.totalTax + row.totalNet));
+
   return (
-    <div className="relative min-h-screen text-gray-900">
-      
-      <style>{`
-        .landing-bg{
-          position: fixed;
-          inset: 0;
-          z-index: -1;
-          background:
-            radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.12), transparent 60%),
-            radial-gradient(900px 600px at 90% -10%, rgba(2,132,199,.10), transparent 60%),
-            linear-gradient(180deg, #ffffff 0%, #f8fbff 60%, #ffffff 100%),
-            linear-gradient(to bottom, rgba(15,23,42,.04) 1px, transparent 1px),
-            linear-gradient(to right, rgba(15,23,42,.04) 1px, transparent 1px);
-          background-size: auto, auto, 100% 100%, 24px 24px, 24px 24px;
-          background-position: center;
-        }
-        html[data-theme="dark"] .landing-bg{
-          background:
-            radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.20), transparent 62%),
-            radial-gradient(900px 600px at 90% -10%, rgba(8,47,73,.55), transparent 62%),
-            linear-gradient(180deg,#020617 0%,#0f172a 60%,#020617 100%),
-            linear-gradient(to bottom, rgba(148,163,184,.10) 1px, transparent 1px),
-            linear-gradient(to right, rgba(148,163,184,.10) 1px, transparent 1px);
-        }
-      `}</style>
-      <div className="landing-bg" aria-hidden />
-      
-      <div className="sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-gray-200">
+    <div className="screen">
+      <div className="topbar bg-white/80 backdrop-blur border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
           <a
             href="/"
@@ -559,54 +547,74 @@ export default function App() {
           </div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto p-6">
-        <h1 className="text-3xl md:text-4xl font-extrabold mb-3">{t.title}</h1>
-        <p className="text-sm md:text-base text-gray-700 mb-6" dangerouslySetInnerHTML={{ __html: sanitizeHtml(t.intro) }} />
+      <div className="page">
+        <div className="heading">
+          <h1>{t.title}</h1>
+          <button type="button" className="expand" onClick={toggleAll} aria-expanded={allOpen}>
+            {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
+          </button>
+        </div>
+        <p
+          className="text-sm md:text-base text-gray-700 mb-6 mt-2"
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(t.intro) }}
+        />
         <div className="grid grid-cols-1 gap-6">
-          
-          <div>
-            <div className="bg-white rounded-2xl shadow p-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="md:col-span-1">
+          <div className="calculator">
+            <div className="space-y-4">
+              <div className="bg-white rounded-2xl shadow p-4 space-y-3">
+                <h2>{label("Situación fiscal", "Tax profile")}</h2>
+                <div>
                   <label className="block text-sm">{t.region}</label>
                   <select
                     className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus-visible:outline-none"
+                    aria-label={t.region}
                     value={region}
                     onChange={(e) => setRegion(e.target.value as RegionKey)}
                   >
                     {REGIONS.map((r) => (
-                      <option key={r} value={r}>{r}</option>
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
                     ))}
                   </select>
                 </div>
-                <div className="md:col-span-1">
-                  <label className="block text-sm" htmlFor="plan-income">{planType === "selfEmployed" ? t.selfEmployedIncome : t.salary}</label>
+                <div>
+                  <label className="block text-sm" htmlFor="plan-income">
+                    {planType === "selfEmployed" ? t.selfEmployedIncome : t.salary}
+                  </label>
                   <div className="relative">
                     <input
                       type="number"
                       className="w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus-visible:outline-none"
                       id="plan-income"
                       value={incomeInput}
-                      onChange={(e) => (planType === "selfEmployed" ? setBusinessIncomeInput : setSalaryInput)(e.target.value)}
+                      onChange={(e) =>
+                        (planType === "selfEmployed" ? setBusinessIncomeInput : setSalaryInput)(e.target.value)
+                      }
                       min={0}
                       step={1000}
                     />
-                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">€</span>
+                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">
+                      €
+                    </span>
                   </div>
                 </div>
-                <div className="md:col-span-1">
+                <div>
                   <label className="block text-sm">{t.yearsToRetire}</label>
                   <input
                     type="number"
                     className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus-visible:outline-none"
+                    aria-label={t.yearsToRetire}
                     value={yearsInput}
                     onChange={(e) => setYearsInput(clampYearsInput(e.target.value))}
                     min={0}
                     max={67}
                   />
                 </div>
-                <div className="md:col-span-1">
-                  <label className="block text-sm" htmlFor="plan-type">{t.planType}</label>
+                <div>
+                  <label className="block text-sm" htmlFor="plan-type">
+                    {t.planType}
+                  </label>
                   <select
                     id="plan-type"
                     className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -614,7 +622,8 @@ export default function App() {
                     onChange={(e) => {
                       const type = e.target.value as PlanType;
                       setPlanType(type);
-                      if (contribution > contributionLimits[type]) setAnnualContributionInput(String(contributionLimits[type]));
+                      if (contribution > contributionLimits[type])
+                        setAnnualContributionInput(String(contributionLimits[type]));
                     }}
                   >
                     <option value="individual">{t.individual}</option>
@@ -622,114 +631,211 @@ export default function App() {
                     <option value="employment">{t.employment}</option>
                   </select>
                 </div>
-                <div className="md:col-span-1">
-                  <label className="block text-sm">{t.annualContribution} (≤ {fmt(contributionLimit)}) <InfoTip lang={lang} className="ml-1 align-middle" text={t.annualContributionTip}/></label>
+              </div>
+              <div className="bg-white rounded-2xl shadow p-4 space-y-3">
+                <h2>{label("Aportaciones", "Contributions")}</h2>
+                <div>
+                  <label className="block text-sm">
+                    {t.annualContribution} (≤ {fmt(contributionLimit)}){" "}
+                    <InfoTip lang={lang} className="ml-1 align-middle" text={t.annualContributionTip} />
+                  </label>
                   <div className="relative">
                     <input
                       type="number"
                       className="w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus-visible:outline-none"
+                      aria-label={t.annualContribution}
                       value={annualContributionInput}
                       onChange={(e) => setAnnualContributionInput(e.target.value)}
                       min={0}
                       max={contributionLimit}
                       onBlur={() => setAnnualContributionInput(String(contribution))}
                     />
-                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">€</span>
+                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">
+                      €
+                    </span>
                   </div>
                 </div>
-                <div className="md:col-span-1">
-                  <label className="block text-sm">{t.expectedReturn}: {tir}%</label>
+                <div>
+                  <label className="block text-sm">
+                    {t.expectedReturn}: {tir}%
+                  </label>
                   <input
                     type="range"
                     className="w-full accent-cyan-600"
                     min={0}
                     max={25}
                     step={0.1}
+                    aria-label={t.expectedReturn}
                     value={tir}
                     onChange={(e) => setTir(Number(e.target.value))}
                   />
                 </div>
-                <div className="md:col-span-1">
-                  <label className="block text-sm">{t.expectedPublicPension}</label>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      className="w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus-visible:outline-none"
-                      value={pensionInput}
-                      onChange={(e) => setPensionInput(e.target.value)}
-                      min={0}
-                      step={500}
-                    />
-                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">€</span>
+                <details open={allOpen} onToggle={(event) => setAllOpen(event.currentTarget.open)}>
+                  <summary className="cursor-pointer">
+                    {t.expectedPublicPension} · {fmt(pension)}
+                  </summary>
+                  <div className="space-y-3 pt-3">
+                    <div>
+                      <label className="block text-sm">{t.expectedPublicPension}</label>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          className="w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 focus-visible:outline-none"
+                          aria-label={t.expectedPublicPension}
+                          value={pensionInput}
+                          onChange={(e) => setPensionInput(e.target.value)}
+                          min={0}
+                          step={500}
+                        />
+                        <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">
+                          €
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </details>{" "}
+                <div>
+                  <label className="block text-sm mb-2">
+                    {t.reinvestLabel} <InfoTip lang={lang} className="ml-1 align-middle" text={t.reinvestTip} />
+                  </label>
+                  <div
+                    className="inline-flex gap-1 rounded-xl border border-gray-200 bg-white p-1"
+                    role="radiogroup"
+                    aria-label={t.reinvestLabel}
+                  >
+                    <label className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="reinv"
+                        value="no"
+                        className="sr-only peer"
+                        checked={!reinvestSavings}
+                        onChange={() => setReinvestSavings(false)}
+                      />
+                      <span className="px-3 py-1.5 text-sm rounded-lg block select-none text-gray-700 peer-checked:bg-cyan-600 peer-checked:text-white">
+                        {t.no}
+                      </span>
+                    </label>
+                    <label className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="reinv"
+                        value="si"
+                        className="sr-only peer"
+                        checked={reinvestSavings}
+                        onChange={() => setReinvestSavings(true)}
+                      />
+                      <span className="px-3 py-1.5 text-sm rounded-lg block select-none text-gray-700 peer-checked:bg-cyan-600 peer-checked:text-white">
+                        {t.yes}
+                      </span>
+                    </label>
                   </div>
                 </div>
-                <div className="md:col-span-3">
-                  <div className="grid grid-cols-1 md:grid-cols-2 md:items-center md:gap-4">
+              </div>
+            </div>
+            <aside className="space-y-4">
+              <div className="result" aria-live="polite">
+                {label("Diferencia neta cobrada", "Difference in net withdrawals")}
+                <strong>{fmt(Math.abs(difference))}</strong>
+                {Math.round(Math.abs(difference)) === 0
+                  ? label("Empate", "Tie")
+                  : difference > 0
+                    ? label(reinvestSavings ? "A favor del plan con reinversión" : "A favor del plan",
+                            reinvestSavings ? "Plan with reinvestment leads" : "Pension plan leads")
+                    : label("A favor del fondo", "Investment fund leads")}
+              </div>
+              <div className="bg-white rounded-2xl shadow p-4 space-y-3">
+                <h2>{label("Modalidad de rescate", "Withdrawal method")}</h2>
+                <select
+                  className="w-full border p-2 rounded-xl"
+                  aria-label={t.scenario}
+                  value={annualWithdrawal}
+                  onChange={(e) => setAnnualWithdrawal(Number(e.target.value))}
+                >
+                  <option value={0}>{t.totalWithdrawal}</option>
+                  {WITHDRAWALS.map((w) => (
+                    <option key={w} value={w}>
+                      {fmt(w)} {t.netPerYear}
+                    </option>
+                  ))}
+                </select>
+                {withdrawals.map((r, j) => (
+                  <div className="withdrawal" key={j}>
+                    <b>{j ? t.fundInvestment : reinvestSavings ? t.planPlusFund : t.planOnly}</b>
+                    <strong>
+                      {fmt(r.totalNet)} {label("netos", "net")}
+                    </strong>
+                    <div className="bar" aria-hidden="true">
+                      <i style={{ width: (100 * r.totalNet) / maxGross + "%" }} />
+                      <i className="tax" style={{ width: (100 * r.totalTax) / maxGross + "%" }} />
+                    </div>
                     <div>
-                      <label className="block text-sm mb-2">{t.reinvestLabel} <InfoTip lang={lang} className="ml-1 align-middle" text={t.reinvestTip} /></label>
-                      <div className="inline-flex gap-1 rounded-xl border border-gray-200 bg-white p-1" role="radiogroup" aria-label={t.reinvestLabel}>
-                        <label className="cursor-pointer">
-                          <input type="radio" name="reinv" value="no" className="sr-only peer" checked={!reinvestSavings} onChange={() => setReinvestSavings(false)} />
-                          <span className="px-3 py-1.5 text-sm rounded-lg block select-none text-gray-700 peer-checked:bg-cyan-600 peer-checked:text-white">{t.no}</span>
-                        </label>
-                        <label className="cursor-pointer">
-                          <input type="radio" name="reinv" value="si" className="sr-only peer" checked={reinvestSavings} onChange={() => setReinvestSavings(true)} />
-                          <span className="px-3 py-1.5 text-sm rounded-lg block select-none text-gray-700 peer-checked:bg-cyan-600 peer-checked:text-white">{t.yes}</span>
-                        </label>
+                      {label("Bruto", "Gross")} {fmt(r.totalNet + r.totalTax)} · {t.totalTaxes} {fmt(r.totalTax)}
+                    </div>
+                    {"months" in r && (
+                      <div>
+                        {t.duration} {renderDuration(r)}
                       </div>
-                      <div className="mt-3">
-                        <button
-                          type="button"
-                          onClick={handleShareLink}
-                          className="px-3 py-1.5 text-sm rounded-lg border border-cyan-600 text-cyan-700 hover:bg-cyan-50"
-                        >
-                          {t.shareLink}
-                        </button>
-                        {shareUrl ? (
-                          <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-                              {t.linkReady}
-                            </p>
-                            <div className="mt-3 flex flex-1 flex-wrap items-center gap-3">
-                              <input
-                                type="text"
-                                readOnly
-                                value={shareUrl}
-                                className="min-w-[260px] flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs text-slate-700 shadow-sm"
-                              />
-                              {shareStatus === t.linkCopied ? (
-                                <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                                  {t.linkCopied}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
+                    )}
+                  </div>
+                ))}
+                <div className="highlight">
+                  <div className="text-sm">
+                    <div className="space-y-2">
+                      <div>
+                        {t.pensionNetPrev}{" "}
+                        <span className="font-semibold text-gray-900 text-base md:text-lg">{fmt(pensionNet)}</span>
+                      </div>
+                      <div>
+                        {t.effectiveSavingRate}{" "}
+                        <span className="font-semibold text-gray-900 text-base md:text-lg">
+                          {(contribution > 0 ? annualIRPFSaving / contribution : 0).toLocaleString(locale, {
+                            style: "percent",
+                            maximumFractionDigits: 1,
+                          })}
+                        </span>
+                      </div>
+                      <div>
+                        {t.annualIRPFSaving}{" "}
+                        <span className="font-semibold text-gray-900 text-base md:text-lg">
+                          {fmt(annualIRPFSaving)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <button
+                    type="button"
+                    onClick={handleShareLink}
+                    className="px-3 py-1.5 text-sm rounded-lg border border-cyan-600 text-cyan-700 hover:bg-cyan-50"
+                  >
+                    {t.shareLink}
+                  </button>
+                  {shareUrl ? (
+                    <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+                        {t.linkReady}
+                      </p>
+                      <div className="mt-3 flex flex-1 flex-wrap items-center gap-3">
+                        <input
+                          type="text"
+                          readOnly
+                          value={shareUrl}
+                          className="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs text-slate-700 shadow-sm"
+                        />
+                        {shareStatus === t.linkCopied ? (
+                          <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+                            {t.linkCopied}
+                          </span>
                         ) : null}
                       </div>
                     </div>
-                    <div className="text-sm text-gray-600 md:text-right mt-3 md:mt-0">
-                      <div className="space-y-2 md:text-right">
-                        <div>
-                          {t.pensionNetPrev}{" "}
-                          <span className="font-semibold text-gray-900 text-base md:text-lg">{fmt(pensionNet)}</span>
-                        </div>
-                        <div>
-                          {t.effectiveSavingRate}{" "}
-                          <span className="font-semibold text-gray-900 text-base md:text-lg">{(contribution > 0 ? annualIRPFSaving / contribution : 0).toLocaleString(locale, { style: "percent", maximumFractionDigits: 1 })}</span>
-                        </div>
-                        <div>
-                          {t.annualIRPFSaving}{" "}
-                          <span className="font-semibold text-gray-900 text-base md:text-lg">{fmt(annualIRPFSaving)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  ) : null}
                 </div>
-                
               </div>
-            </div>
+            </aside>
           </div>
-          
           <div className="space-y-6">
             <h2 className="text-xl md:text-2xl font-bold">{t.retirementValue}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
