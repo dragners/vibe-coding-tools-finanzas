@@ -2,23 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-}
-
-html[data-theme="dark"] {
-  color-scheme: dark;
-}
-
-html,
-body,
-#root {
-  height: 100%;
-}
-
-html[data-theme="dark"] body {
-  background: #020617;
-  color: #e2e8f0;
+body {
+  min-height: 100vh;
+  background: var(--page-background);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 html[data-theme="dark"] .bg-white,

@@ -136,7 +136,7 @@ const createDefaultAddons = (): AddonState => ({
 const TEXTS = {
   es: {
     back: "Volver a Inicio",
-    title: "Portfolio Creator",
+    title: "Planificador de cartera",
     subtitle:
       "Crea una cartera indexada personalizada basada en tus preferencias con preguntas guiadas y explicaciones claras.",
     introTitle: "Crea tu propia cartera de inversión de forma sencilla",
@@ -279,7 +279,7 @@ const TEXTS = {
   },
   en: {
     back: "Back to Home",
-    title: "Portfolio Creator",
+    title: "Portfolio planner",
     subtitle:
       "Create a tailored portfolio with guided questions, clear explanations, and structured results.",
     introTitle: "Start with a simple indexed portfolio",
@@ -1475,34 +1475,20 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-16 pt-8">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <a
-              href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-600 hover:text-cyan-700 hover:underline"
-            >
-              <span aria-hidden>←</span>
-              {texts.back}
-            </a>
-            <h1 className="mt-3 text-3xl font-semibold text-slate-900">{texts.title}</h1>
-            <p className="mt-2 text-sm text-slate-600">{texts.subtitle}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-sm"
-              role="group"
-              aria-label={lang === "es" ? "Selector de tema" : "Theme switcher"}
-            >
+    <div className="screen">
+      <header className="topbar no-print">
+        <div>
+          <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold hover:underline">
+            <span aria-hidden="true">←</span>
+            {texts.back}
+          </a>
+          <div className="appearance-controls">
+            <div role="group" aria-label={lang === "es" ? "Selector de tema" : "Theme switcher"}>
               <button
                 type="button"
                 onClick={() => setThemeChoice("light")}
                 aria-label={lang === "es" ? "Tema claro" : "Light theme"}
                 aria-pressed={activeTheme === "light"}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  activeTheme === "light" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 <SunIcon />
               </button>
@@ -1511,25 +1497,15 @@ export default function App() {
                 onClick={() => setThemeChoice("dark")}
                 aria-label={lang === "es" ? "Tema oscuro" : "Dark theme"}
                 aria-pressed={activeTheme === "dark"}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  activeTheme === "dark" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 <MoonIcon />
               </button>
             </div>
-            <div
-              className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-sm"
-              role="group"
-              aria-label={texts.language}
-            >
+            <div role="group" aria-label={texts.language}>
               <button
                 type="button"
                 onClick={() => setLang("es")}
                 aria-pressed={lang === "es"}
-                className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  lang === "es" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 {texts.langES}
               </button>
@@ -1537,15 +1513,18 @@ export default function App() {
                 type="button"
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
-                className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  lang === "en" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 {texts.langEN}
               </button>
             </div>
           </div>
-        </header>
+        </div>
+      </header>
+      <main className="page flex flex-col gap-6">
+        <div>
+          <h1>{texts.title}</h1>
+          <p className="mt-2 text-sm md:text-base">{texts.subtitle}</p>
+        </div>
 
         {phase === "intro" && (
           <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl">
@@ -2412,7 +2391,7 @@ export default function App() {
             dragner.net
           </a>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }
