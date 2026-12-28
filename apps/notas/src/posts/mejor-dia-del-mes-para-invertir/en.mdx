@@ -1,0 +1,92 @@
+---
+title: "What’s the best day of the month to invest? I analysed nearly 12 years of contributions to my Vanguard funds"
+description: "A chart led me to schedule my monthly investments for the 26th and 27th. I compared how much I’d have built up in three Vanguard funds had I picked other dates near the end of the month."
+date: 2026-12-20
+cover: ./cover.webp
+coverAlt: "A stack of coins next to a desk calendar with one day marked in blue."
+draft: false
+---
+
+I’ve set up MyInvestor to buy units in Vanguard Global Small-Cap on the 26th of each month. On the 27th, it’s the turn of Global Stock and Emerging Markets. Why did I pick those two dates?
+
+It all started with a blog post I came across years ago. One of the charts showed that markets tended to rise between the 29th of one month and the 4th of the next. I reckoned it would take a couple of days for my fund orders to go through and wanted each month’s contribution to catch those gains.
+
+When I saw that chart again, I wondered whether **I’d have built up a bigger portfolio by choosing different dates**.
+
+## The basics of dollar-cost averaging
+
+By dollar-cost averaging (DCA), I mean investing a fixed amount at regular intervals. If I invest €100 a month in a fund and each unit costs €25, I buy four units. If the price drops to €20 the following month, the same €100 buys me five. After those two purchases, I own nine units at an average cost of €22.22 each.
+
+One detail often gets lost in that example. If the unit price stays at €20, my €200 investment is worth €180. Even though I bought more units at the lower price, I still have an unrealised loss.
+
+For me, the key is to pick an amount I can keep investing, diversify, watch the fees and automate my purchases. When markets fall, I even try to **top up my usual monthly contribution**. I left those extra purchases out of the study so that every schedule would involve investing the same amount.
+
+## Does the S&P 500 still tend to rise around the turn of the month?
+
+When I went back to [Slowinver’s 2014 article](https://es.paperblog.com/un-truco-para-invertir-mejor-elige-los-dias-buenos-2495676/), I noticed that the author had studied stocks listed on the Nasdaq. Investors on [Bogleheads España](https://bogleheads.es/foro/viewtopic.php?t=427) also discussed bringing contributions forward a few days to try to catch a rise around the turn of the month.
+
+To see whether the pattern held for the S&P 500, I calculated the average change from one close to the next for each calendar day of the month, excluding dividends. I compared the full calendar years from 2003 to 2014 with the period from January 2015 to November 2026.
+
+![Average daily change in the S&P 500 over two periods. Trading days from the 29th to the 4th are highlighted. The average return on the 18th went from a 0.40% gain to a 0.13% loss.](./sp500-en.svg)
+
+The stretch I was interested in still stands out. From 2015 onwards, the S&P 500 gained an average of **0.079% per trading day** from the 29th to the 4th, compared with **0.041%** on the remaining days. Yet on several individual dates, gains turned into losses or vice versa. The 18th, for example, went from the best day in the first period to one of the worst in the second.
+
+But do I want to buy on the day the market rises the most? If a fund unit goes from €100 to €102 on the 29th and I buy at the close, I pay €102. Someone who already owned that unit has made 2%. I’ve only just bought it.
+
+To test this with monthly contributions, I picked seven dates, from the 25th to the 31st. That gives me a starting point one day before my first scheduled order. If a month doesn’t have the day I’ve chosen, I use the last calendar day of that month.
+
+I simulated investing $100 a month in a portfolio tracking the S&P 500 with dividends reinvested. I held on to everything I bought from January 2015 to November 2026 and valued the portfolio on 18 December 2026. The 27th came first at $35,236.65. The 25th came second at $35,235.93. **The difference was 72 cents over nearly twelve years.**
+
+In August 2026, [Fuego Financiero published another simulation of regular investing](https://fuegofinanciero.com/dia-del-mes-aportacion-periodica/). In that study of the S&P 500 with dividends reinvested, the annualised returns for investing at the beginning, middle or end of the month differed by just 0.01 percentage points.
+
+## Which day’s price do I actually get?
+
+None of [the three Vanguard funds in my comparison](/notas/en/por-que-uso-vanguard/) tracks the S&P 500. To see how my portfolio would have fared, I downloaded the historical net asset values (NAVs) per unit for the three euro-denominated accumulating share classes.
+
+What about the two days I’d allowed for? All three fund factsheets say that trades settle two business days after the trade date (T+2). **The purchase price can be set before the trade settles.** Which price applies depends on when the fund manager receives the order.
+
+| Fund | My order | Vanguard cut-off (Irish time) |
+| --- | ---: | --- |
+| [Global Small-Cap](https://fund-docs.vanguard.com/Global_Small-Cap_Index_Fund_9159_EUR_EN_INT_IRISH.pdf) | 26th | 16:00 on the previous business day |
+| [Global Stock](https://fund-docs.vanguard.com/Global_Stock_Index_Fund_9837_EUR_EN_INT_IRISH.pdf) | 27th | 11:00 on the same day |
+| [Emerging Markets](https://fund-docs.vanguard.com/Emerging_Markets_Stock_Index_Fund_9229_EUR_EN_INT_IRISH.pdf) | 27th | 16:00 on the previous business day |
+
+In the simulation, I assume each order arrives before the cut-off. For Global Stock, I use the first available NAV on or after the scheduled date. For Emerging Markets and Small-Cap, I use the next valuation after that.
+
+In October 2024, for instance, the 26th was a Saturday and the 27th a Sunday. Under those rules, orders placed on either date would have been priced on Monday 28 October for Global Stock and Tuesday 29 October for the other two funds.
+
+![Number of months in which €100 bought more units with an order on the 26th or the 27th. The 26th won in 60 months for Global Stock, 45 for Emerging Markets and 52 for Small-Cap. There were 43 ties for each fund.](./vanguard-en.svg)
+
+In **43 of the 143 months**, choosing the 26th or the 27th would have made no difference to the purchase price of any of the three funds. Over the other 100 months, the 26th came out ahead more often for Global Stock and the 27th for Emerging Markets.
+
+## How much I’d have built up with each schedule
+
+I repeated the exercise with the same seven dates, investing **€100 a month in each fund** from January 2015 to November 2026. That adds up to 429 purchases and €42,900 invested.
+
+For each purchase, I divide €100 by the NAV per unit. I keep all the units I buy and multiply the number I’ve accumulated in each fund by its unit price on 18 December 2026.
+
+For example, placing my order on the 27th would have given me 487.9792 units of Global Stock. On the 26th, I’d have ended up with 488.2667. At €64.7991 per unit, placing my order a day earlier would have left me €18.63 better off. Doing the same with Emerging Markets would have cost me €26.11. Since I already buy Small-Cap on the 26th, putting all three orders through that day would have left me €7.48 worse off overall.
+
+![Final value of the three Vanguard funds after monthly investments of €100 per fund. My usual schedule gives €81,687.90, compared with €81,747.57 for the 25th, €81,680.42 for the 26th and €81,678.22 for the 27th.](./calendario-en.svg)
+
+Of the seven dates, **the 25th was the best day to buy all three funds together**. I’d have ended up with €81,747.57, compared with €81,687.90 on my usual schedule. That’s an extra €59.67 over nearly twelve years, or 0.073% of the final balance.
+
+## Should I change my orders on the 26th and 27th?
+
+To see how consistently the 25th came out ahead, I split the data into two periods. From 2015 to 2020, the best day to buy all three funds together was the 27th. From January 2021 to November 2026, it was the 25th. And if I extend the comparison back just one day, the 24th beats the 25th over the full period.
+
+Since I’ve scheduled the orders separately, **would it have been worth changing just one of them?** I looked for the best day between the 25th and the 31st for each fund. The last column shows how much more I’d have accumulated over 143 months by changing just that order.
+
+| Fund | My day | Best day | Extra |
+| --- | ---: | ---: | ---: |
+| Global Stock | 27th | 25th | +€44.73 |
+| Small-Cap | 26th | 25th | +€18.52 |
+| Emerging Markets | 27th | 27th | €0.00 |
+
+**Global Stock** was the only fund where moving my purchase to the 25th would have paid off in both periods. Based on the data available at the end of 2020, I’d have chosen the 25th. Had I made that change in January 2021, I’d have finished the study with €15.94 more than if I’d stuck with the 27th, even though the 26th came out on top in that second period.
+
+For **Small-Cap** and **Emerging Markets**, my current dates won in the first period and the 25th won in the second. Taking all the purchases together, switching Emerging Markets to the 25th would have left me €3.59 worse off.
+
+If I were to bring just one order forward, it would be Global Stock. At €100 a month, switching from the 27th to the 25th would have given me an extra €44.73 over nearly twelve years. The fact that the 25th beat the 27th in both periods is no guarantee it will do so again.
+
+My conclusion is that, for these three funds, **the exact day I chose to invest near the end of the month made little difference to the outcome of my DCA strategy**.
