@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="528" viewBox="0 0 720 528">
+<title>When do I get more units for €100?</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0.00" y="0.00" width="720.00" height="528.00" rx="18" fill="#0b233b"/>
+<text x="28.00" y="48.00" fill="#f6fbff" text-anchor="start" font-size="31" font-weight="700">When do I get more units for €100?</text>
+<text x="28.00" y="86.00" fill="#c5d9ec" text-anchor="start" font-size="23" font-weight="400">143 months · €100 a month in each Vanguard fund</text>
+<rect x="28.00" y="113.00" width="19.00" height="19.00" rx="3" fill="#50e1d3"/>
+<text x="58.00" y="131.00" fill="#f6fbff" text-anchor="start" font-size="22" font-weight="400">On the 26th</text>
+<rect x="264.00" y="113.00" width="19.00" height="19.00" rx="3" fill="#d7e3ef"/>
+<text x="294.00" y="131.00" fill="#f6fbff" text-anchor="start" font-size="22" font-weight="400">Tie</text>
+<rect x="457.00" y="113.00" width="19.00" height="19.00" rx="3" fill="#98bfff"/>
+<text x="487.00" y="131.00" fill="#f6fbff" text-anchor="start" font-size="22" font-weight="400">On the 27th</text>
+<text x="28.00" y="188.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="700">Global Stock</text>
+<rect x="29.00" y="201.00" width="276.60" height="45.00" rx="5" fill="#50e1d3"/>
+<text x="167.30" y="232.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">60</text>
+<rect x="307.60" y="201.00" width="197.66" height="45.00" rx="5" fill="#d7e3ef"/>
+<text x="406.43" y="232.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">43</text>
+<rect x="507.27" y="201.00" width="183.73" height="45.00" rx="5" fill="#98bfff"/>
+<text x="599.13" y="232.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">40</text>
+<text x="28.00" y="288.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="700">Emerging Markets</text>
+<rect x="29.00" y="301.00" width="206.95" height="45.00" rx="5" fill="#50e1d3"/>
+<text x="132.48" y="332.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">45</text>
+<rect x="237.95" y="301.00" width="197.66" height="45.00" rx="5" fill="#d7e3ef"/>
+<text x="336.78" y="332.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">43</text>
+<rect x="437.62" y="301.00" width="253.38" height="45.00" rx="5" fill="#98bfff"/>
+<text x="564.31" y="332.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">55</text>
+<text x="28.00" y="388.00" fill="#f6fbff" text-anchor="start" font-size="24" font-weight="700">Small-Cap</text>
+<rect x="29.00" y="401.00" width="239.45" height="45.00" rx="5" fill="#50e1d3"/>
+<text x="148.73" y="432.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">52</text>
+<rect x="270.45" y="401.00" width="197.66" height="45.00" rx="5" fill="#d7e3ef"/>
+<text x="369.29" y="432.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">43</text>
+<rect x="470.12" y="401.00" width="220.88" height="45.00" rx="5" fill="#98bfff"/>
+<text x="580.56" y="432.00" fill="#0b233b" text-anchor="middle" font-size="26" font-weight="700">48</text>
+<rect x="28.00" y="474.00" width="664.00" height="1.00" rx="0" fill="#304d68"/>
+<text x="28.00" y="506.00" fill="#c5d9ec" text-anchor="start" font-size="21" font-weight="400">Number of months · January 2015 to November 2026</text>
+</g>
+</svg>
