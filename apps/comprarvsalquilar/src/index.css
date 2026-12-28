@@ -25,8 +25,6 @@
   .calculator aside .result { position: static }
 }
 @media (max-width: 760px) {
-  .page .heading { display: contents }
-  .heading h1 { width: 100% }
   .screen .flex.justify-between { flex-wrap: wrap; gap: 5px }
   .screen .grid-cols-3 { grid-template-columns: minmax(0, 1fr) }
 }

@@ -711,17 +711,29 @@ export default function App() {
         <div className="page">
           <div className="heading">
             <h1>{t.title}</h1>
-            <button
-              type="button"
-              className="expand"
-              onClick={toggleAll}
-              aria-expanded={allOpen}
-              disabled={!lines.length}
-            >
-              {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
-            </button>
+            <div className="heading-actions no-print">
+              <button
+                type="button"
+                className="expand"
+                onClick={toggleAll}
+                aria-expanded={allOpen}
+                disabled={!lines.length}
+              >
+                {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
+              </button>
+              <button type="button" className="share" onClick={onShare}>
+                {t.shareLink}
+              </button>
+            </div>
           </div>
           <p className="text-sm md:text-base text-gray-700 mb-6 mt-2">{t.subtitle}</p>
+          {shareUrl && (
+            <div className="share-panel no-print" role="status">
+              <label htmlFor="share-url">{t.shareReady}</label>
+              <input id="share-url" type="text" value={shareUrl} readOnly onFocus={e => e.currentTarget.select()} />
+              {shareCopied && <span>{t.shareCopied}</span>}
+            </div>
+          )}
 
           <div className="space-y-6">
             <div className="bg-white rounded-2xl shadow p-4 space-y-4">
@@ -785,12 +797,6 @@ export default function App() {
                 <h2 className="font-semibold">{t.lines}</h2>
                 <div className="flex flex-wrap gap-y-2 items-center gap-2">
                   <button
-                    onClick={onShare}
-                    className="px-3 py-1.5 text-sm rounded-lg border border-cyan-600 text-cyan-700 hover:bg-cyan-50"
-                  >
-                    {t.shareLink}
-                  </button>
-                  <button
                     onClick={addLine}
                     disabled={!canAdd}
                     className="px-3 py-1.5 text-sm rounded-lg bg-cyan-600 text-white disabled:opacity-50"
@@ -800,26 +806,6 @@ export default function App() {
                   <span className="text-xs text-gray-500">{t.max10}</span>
                 </div>
               </div>
-              {shareUrl && (
-                <div className="mb-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    {t.shareReady}
-                  </p>
-                  <div className="mt-3 flex flex-1 flex-wrap items-center gap-3">
-                    <input
-                      type="text"
-                      readOnly
-                      value={shareUrl}
-                      className="min-w-0 flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs text-slate-700 shadow-sm"
-                    />
-                    {shareCopied && (
-                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                        {t.shareCopied}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
               <div className="offers">
                 {computed.map((l, i) => (
                   <div className="bg-white rounded-2xl shadow p-4 space-y-3" key={l.id}>

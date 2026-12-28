@@ -690,11 +690,23 @@ export default function App() {
           <div>
             <div className="heading">
               <h1>{t.title}</h1>
-              <button type="button" className="expand" onClick={toggleAll} aria-expanded={allOpen}>
-                {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
-              </button>
+              <div className="heading-actions no-print">
+                <button type="button" className="expand" onClick={toggleAll} aria-expanded={allOpen}>
+                  {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
+                </button>
+                <button type="button" className="share" onClick={onShare}>
+                  {t.shareLink}
+                </button>
+              </div>
             </div>
             <p className="mt-2 max-w-4xl text-sm text-gray-700 md:text-base">{t.subtitle}</p>
+            {shareUrl && (
+              <div className="share-panel no-print" role="status">
+                <label htmlFor="share-url">{t.shareReady}</label>
+                <input id="share-url" type="text" value={shareUrl} readOnly onFocus={e => e.currentTarget.select()} />
+                {shareCopied && <span>{t.shareCopied}</span>}
+              </div>
+            )}
           </div>
 
           <div className="calculator">
@@ -907,37 +919,6 @@ export default function App() {
                     />
                     <span className="w-14 text-right text-sm font-medium">{selectedMonths}</span>
                   </div>
-                </div>
-                <div className="no-print">
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={onShare}
-                      className="rounded-full border border-cyan-600 bg-cyan-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:border-cyan-700 hover:bg-cyan-700"
-                    >
-                      {t.shareLink}
-                    </button>
-                  </div>
-                  {shareUrl && (
-                    <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
-                        {t.shareReady}
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-3">
-                        <input
-                          type="text"
-                          value={shareUrl}
-                          readOnly
-                          className="min-w-[220px] flex-1 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs text-gray-700 shadow-sm"
-                        />
-                        {shareCopied && (
-                          <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                            {t.shareCopied}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             </aside>

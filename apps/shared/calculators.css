@@ -50,9 +50,28 @@ body {
 .topbar button:hover { background: var(--bg) }
 .topbar button[aria-pressed=true], .expand { color: var(--link); background: var(--soft) }
 .page { padding-block: clamp(24px, 3.5vw, 44px) 36px }
-.expand { font-weight: 600; font-size: .875rem; border-radius: 22px; padding: 10px 16px }
+.heading-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.heading-actions button { font-weight: 600; font-size: .875rem; border-radius: 22px; padding: 10px 16px }
 .expand:hover { text-decoration: underline }
 .expand:disabled { display: none }
+.share { background: #0369a1; color: white; transition: background-color .15s }
+.share:hover { background: #075985 }
+.share-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block: 12px 20px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.share-panel input { flex: 1 1 230px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 20px }
+.share-panel span { color: var(--link); font-weight: 600 }
+@media print { .no-print { display: none } }
 .screen details { padding-top: 12px; border-top: 1px solid var(--line) }
 .screen summary { color: var(--link); font-size: .9rem; font-weight: 600; padding-block: 4px }
 .screen :is(input:not(.sr-only), select) { min-width: 0; max-width: 100%; accent-color: #0284c7 }
@@ -93,6 +112,9 @@ body {
   .result { position: sticky; top: 12px; z-index: 5 }
 }
 @media (max-width: 760px) {
+  .heading h1 { width: 100% }
+  .heading-actions { gap: 8px }
+  .heading-actions button { padding: 10px 13px }
   .calculator, .offers { grid-template-columns: minmax(0, 1fr); gap: 14px }
   .calculator aside { display: contents }
   .calculator aside > .result { order: -1 }
