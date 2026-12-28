@@ -123,6 +123,10 @@ type MortgageShareState = {
 
 const clampNum = (value: number, min: number, max: number) => clamp(Number.isFinite(value) ? value : min, min, max);
 
+const MIN_YEARS = 1;
+const MAX_YEARS = 40;
+const clampYears = (years: number) => clampNum(years, MIN_YEARS, MAX_YEARS);
+
 const normalizeProducts = (products?: Partial<Record<ProductKey, Partial<Product>>>): Record<ProductKey, Product> => {
   const base = defaultProducts();
   if (!products) return base;
@@ -144,7 +148,7 @@ const parseShareState = (raw: string): MortgageShareState | null => {
     const decoded = JSON.parse(atob(raw));
     if (!decoded || typeof decoded !== "object") return null;
     const amount = clampNum(Number(decoded.amount), 0, 50_000_000);
-    const years = clampNum(Number(decoded.years), 0, 40);
+    const years = clampYears(Number(decoded.years));
     const linesRaw = Array.isArray(decoded.lines) ? decoded.lines : [];
     const lines = linesRaw.slice(0, 10).map((line: any, index: number) => ({
       bank: typeof line?.bank === "string" ? line.bank.slice(0, 20) : `Banco ${index + 1}`,
@@ -160,7 +164,7 @@ const parseShareState = (raw: string): MortgageShareState | null => {
 
 const buildShareState = (amount: number, years: number, lines: MortgageLine[]): MortgageShareState => ({
   amount: clampNum(amount, 0, 50_000_000),
-  years: clampNum(years, 0, 40),
+  years: clampYears(years),
   lines: lines.map((line) => ({
     bank: line.bank.slice(0, 20),
     tinPct: clampNum(line.tinPct, 0, 30),
@@ -725,9 +729,9 @@ export default function App() {
                 <div>
                   <label className="block text-base md:text-lg font-semibold">{t.term}</label>
                   <div className="space-y-1.5 mt-1">
-                    <input type="range" className="w-full accent-cyan-600" min={0} max={40} step={1} value={years}
-                      onChange={(e)=>setYears(clamp(Number(e.target.value)||0,0,40))} />
-                    <div className="text-center text-sm font-medium">{years} {lang==='es'?'años':'yrs'}</div>
+                    <input type="range" className="w-full accent-cyan-600" min={MIN_YEARS} max={MAX_YEARS} step={1} value={years}
+                      onChange={(e)=>setYears(clampYears(Number(e.target.value)))} />
+                    <div className="text-center text-sm font-medium">{years} {lang === 'es' ? (years === 1 ? 'año' : 'años') : (years === 1 ? 'yr' : 'yrs')}</div>
                   </div>
                 </div>
               </div>
