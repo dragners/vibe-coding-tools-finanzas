@@ -126,7 +126,7 @@ function InfoTip({ text, className = "", lang }: { text: string; className?: str
 
 const TEXTS = {
   es: {
-    back: "Volver a Herramientas",
+    back: "Volver a Inicio",
     title: "Calculadora Plan de Pensiones vs Fondo",
     intro: "Compara el valor a la jubilación y el importe neto de los rescates de un <b>plan de pensiones</b> y un <b>fondo de inversión</b> con el IRPF de 2026.",
     region: "Comunidad Autónoma",
@@ -190,7 +190,7 @@ const TEXTS = {
     langEN: "EN",
   },
   en: {
-    back: "Back to Tools",
+    back: "Back to Home",
     title: "Pension Plan vs Fund Calculator",
     intro: "Compare the value at retirement and the net withdrawals from a <b>pension plan</b> and an <b>investment fund</b> using Spain’s 2026 income tax rules.",
     region: "Autonomous Community",

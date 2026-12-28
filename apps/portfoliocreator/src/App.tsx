@@ -135,7 +135,7 @@ const createDefaultAddons = (): AddonState => ({
 
 const TEXTS = {
   es: {
-    back: "Volver a Herramientas",
+    back: "Volver a Inicio",
     title: "Portfolio Creator",
     subtitle:
       "Crea una cartera indexada personalizada basada en tus preferencias con preguntas guiadas y explicaciones claras.",
@@ -278,7 +278,7 @@ const TEXTS = {
     footer: "© David Gonzalez, si quieres saber más sobre mí, visita",
   },
   en: {
-    back: "Back to Tools",
+    back: "Back to Home",
     title: "Portfolio Creator",
     subtitle:
       "Create a tailored portfolio with guided questions, clear explanations, and structured results.",

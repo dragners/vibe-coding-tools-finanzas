@@ -29,7 +29,7 @@ const resolveTheme = (themeChoice: ThemeMode | null): ThemeMode => {
 
 const texts = {
   es: {
-    back: 'Volver al inicio',
+    back: 'Volver a Inicio',
     title: 'Fondo de Emergencia',
     shareLink: 'Link permanente',
     shareCopied: 'Link copiado',
@@ -85,7 +85,7 @@ const texts = {
     languageSwitcher: 'Selector de idioma',
   },
   en: {
-    back: 'Back to home',
+    back: 'Back to Home',
     title: 'Emergency Fund',
     shareLink: 'Permanent link',
     shareCopied: 'Link copied',

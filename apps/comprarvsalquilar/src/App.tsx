@@ -48,7 +48,7 @@ function formatPct(n: number, locale: string, decimals = 2): string {
 
 const TEXTS = {
   es: {
-    back: 'Volver a Herramientas',
+    back: 'Volver a Inicio',
     title: '¿Comprar o Alquilar?',
     subtitle: 'Calcula en qué año comprar una vivienda supera financieramente a alquilar e invertir la diferencia. Adaptado a la fiscalidad española con impuestos por Comunidad Autónoma.',
     langES: 'ES',
@@ -151,7 +151,7 @@ const TEXTS = {
     monthlyRentLabel: 'Alquiler mensual',
   },
   en: {
-    back: 'Back to Tools',
+    back: 'Back to Home',
     title: 'Buy or Rent?',
     subtitle: 'Calculate the year when buying a home beats renting and investing the difference. Adapted to Spanish tax system with region-specific taxes.',
     langES: 'ES',

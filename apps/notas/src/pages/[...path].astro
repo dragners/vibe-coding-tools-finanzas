@@ -77,7 +77,7 @@ const Content = rendered?.Content
       <nav>
         <a class="back" aria-label={post ? section : undefined} href={post ? home : '/'}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
-          {post ? <span>{section}</span> : es ? 'Inicio' : 'Home'}
+          {post ? <span>{section}</span> : es ? 'Volver a Inicio' : 'Back to Home'}
         </a>
         <div class="controls">
           <div class="control-switch" role="group" aria-label={es ? 'Selector de tema' : 'Theme'}>
