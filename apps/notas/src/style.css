@@ -29,12 +29,29 @@ body {
 }
 a { color: var(--link); text-underline-offset: .2em }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px }
+/* Paleta de Inicio para la navegación y los encabezados del blog. */
+.topbar, header {
+  --bg: #f2f7fd;
+  --panel: #fff;
+  --text: #10203b;
+  --muted: #50637c;
+  --border: #d7e4f1;
+  --soft: #e0f2fe;
+  color: var(--text);
+}
+:root[data-theme=dark] :is(.topbar, header) {
+  --bg: #040b18;
+  --panel: #0f1b30;
+  --text: #eaf2ff;
+  --muted: #afc3db;
+  --border: #293d57;
+  --soft: #12324c;
+}
 .topbar {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: saturate(120%) blur(8px);
+  background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
 nav, .byline, .controls, .control-switch, .back, .chip, #share {
@@ -57,10 +74,8 @@ nav svg, #share svg {
   stroke-linejoin: round;
 }
 .control-switch, #share {
-  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 999px;
-  box-shadow: 0 6px 18px #0f172a0f;
 }
 .control-switch { padding: 4px; gap: 4px }
 .chip, #share { font: 700 14px/1 system-ui; color: var(--text); cursor: pointer }
@@ -71,12 +86,12 @@ nav svg, #share svg {
   padding: 6px 12px;
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
 }
 .chip-icon { padding: 0; min-width: 36px }
 .chip:hover, #share:hover { background: var(--bg) }
-.chip[aria-current], .chip[aria-pressed=true] { background: var(--accent); color: #082f49 }
-#share { min-height: 42px; padding: 0 15px }
+.chip[aria-current], .chip[aria-pressed=true] { background: var(--soft); color: var(--link) }
+#share { min-height: 42px; padding: 0 15px; background: var(--panel); box-shadow: 0 6px 18px #0f172a0f }
 main { margin: clamp(16px,4vw,48px) auto 80px; padding: 0 16px }
 section, article {
   max-width: 900px;
