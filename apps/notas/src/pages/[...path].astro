@@ -33,7 +33,7 @@ export async function getStaticPaths() {
 const { lang, posts, post, translated } = Astro.props
 const es = lang === 'es'
 const author = 'David Gonzalez'
-const section = es ? 'Notas y Análisis' : 'Notes and Analysis'
+const section = es ? 'Notas, Reflexiones y Análisis' : 'Notes, Reflections and Analysis'
 const intro = es ? 'Mis ideas y descubrimientos sobre inversión y finanzas personales.' : 'My ideas and discoveries about investing and personal finance.'
 const home = es ? '/notas/' : '/notas/en/'
 const other = es ? 'en' : 'es'
