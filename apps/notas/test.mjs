@@ -37,6 +37,11 @@ try {
   assert.equal(article.match(/<img /g).length, 2)
   publish('en', true)
   build()
+  for (const path of ['', 'en/', 'test/', 'en/test/']) {
+    const page = read('dist/' + path + 'index.html')
+    assert.match(page, /<link rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml,/)
+    assert.match(page, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/)
+  }
   assert.match(read('dist/test/index.html'), /href="\/notas\/en\/test\/"/)
   assert.match(read('dist/en/test/index.html'), /href="\/notas\/test\/"/)
   publish('es', false)
