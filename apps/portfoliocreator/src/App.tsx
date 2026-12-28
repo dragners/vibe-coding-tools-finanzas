@@ -90,7 +90,8 @@ type Fund = {
   url: string;
 };
 
-type AddonKey = "gold" | "realEstate" | "bitcoin";
+const ADDON_KEYS = ["gold", "realEstate", "bitcoin"] as const;
+type AddonKey = (typeof ADDON_KEYS)[number];
 
 type AddonState = Record<
   AddonKey,
@@ -136,7 +137,7 @@ const createDefaultAddons = (): AddonState => ({
 const TEXTS = {
   es: {
     back: "Volver a Inicio",
-    title: "Portfolio Creator",
+    title: "Planificador de cartera",
     subtitle:
       "Crea una cartera indexada personalizada basada en tus preferencias con preguntas guiadas y explicaciones claras.",
     introTitle: "Crea tu propia cartera de inversión de forma sencilla",
@@ -262,7 +263,7 @@ const TEXTS = {
       "Los fondos mostrados se pueden contratar en plataformas como **MyInvestor**, **Renta 4**, **TradeRepublic**, **IronIA** o **SelfBank**, donde puedes **buscar los ISIN proporcionados** para invertir directamente en los productos recomendados.",
     monthlyLabel: "Aportación mensual",
     initialLabel: "Aportación inicial",
-    fundsTitle: "Fondos recomendados",
+    fundsTitle: "Opciones de inversión",
     askHelp:
       "¿Necesitas alguna aclaración o quieres ajustar algo antes de finalizar?",
     farewell:
@@ -279,7 +280,7 @@ const TEXTS = {
   },
   en: {
     back: "Back to Home",
-    title: "Portfolio Creator",
+    title: "Portfolio planner",
     subtitle:
       "Create a tailored portfolio with guided questions, clear explanations, and structured results.",
     introTitle: "Start with a simple indexed portfolio",
@@ -405,7 +406,7 @@ const TEXTS = {
       "All the funds shown can be contracted using platforms such as MyInvestor, Renta 4, TradeRepublic, IronIA, or SelfBank, where you can search for the provided ISINs to invest directly in the recommended products.",
     monthlyLabel: "Monthly contribution",
     initialLabel: "Initial contribution",
-    fundsTitle: "Recommended funds",
+    fundsTitle: "Investment options",
     askHelp:
       "Do you need any clarification or want to adjust something before finishing?",
     farewell:
@@ -422,9 +423,9 @@ const TEXTS = {
   },
 } as const;
 
-const parseNumber = (value: string | number | null | undefined) => {
-  if (typeof value === "number") return value;
-  if (!value) return 0;
+const parseNumber = (value: unknown) => {
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  if (typeof value !== "string") return 0;
   const normalized = value.replace(/,/g, ".");
   const parsed = parseFloat(normalized);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -533,7 +534,7 @@ const FUNDS = parseFunds(fundsData);
 const parseReitFunds = (data: unknown): AddonProduct[] => {
   if (!Array.isArray(data)) return [];
   return data
-    .map((row) => {
+    .map<AddonProduct | null>((row) => {
       if (!row || typeof row !== "object") return null;
       const record = row as Record<string, unknown>;
       if (String(record["Asset Type"] ?? "") !== "REIT") return null;
@@ -542,7 +543,7 @@ const parseReitFunds = (data: unknown): AddonProduct[] => {
         isin: String(record["ISIN"] ?? ""),
         ter: String(record["TER"] ?? ""),
         url: String(record["Link"] ?? ""),
-        type: "fund" as const,
+        type: "fund",
       };
     })
     .filter((fund): fund is AddonProduct => Boolean(fund?.name));
@@ -1185,12 +1186,11 @@ export default function App() {
       setSelectedPortfolio(matchedPortfolio);
     }
 
-    const addonKeys: AddonKey[] = ["gold", "realEstate", "bitcoin"];
-    const hasAddonParams = addonKeys.some(
+    const hasAddonParams = ADDON_KEYS.some(
       (key) => params.has(`${key}Enabled`) || params.has(`${key}Percent`),
     );
     if (hasAddonParams) {
-      const nextAddons = addonKeys.reduce<AddonState>((acc, key) => {
+      const nextAddons = ADDON_KEYS.reduce<AddonState>((acc, key) => {
         const enabled = parseBoolean(params.get(`${key}Enabled`));
         const percentParam = params.get(`${key}Percent`);
         const percentValue =
@@ -1361,7 +1361,7 @@ export default function App() {
     );
     params.set("portfolio", selectedPortfolio.name);
     params.set("risk", risk.toString());
-    (Object.keys(addons) as AddonKey[]).forEach((key) => {
+    ADDON_KEYS.forEach((key) => {
       params.set(`${key}Enabled`, addons[key].enabled ? "1" : "0");
       params.set(`${key}Percent`, addons[key].percent.toString());
     });
@@ -1431,17 +1431,12 @@ export default function App() {
     },
   ].filter((item) => item.value);
 
-  const addonAllocations = [
-    ...(addons.gold.enabled
-      ? [{ key: "gold", label: texts.gold, percent: addons.gold.percent }]
-      : []),
-    ...(addons.realEstate.enabled
-      ? [{ key: "realEstate", label: texts.realEstate, percent: addons.realEstate.percent }]
-      : []),
-    ...(addons.bitcoin.enabled
-      ? [{ key: "bitcoin", label: texts.bitcoin, percent: addons.bitcoin.percent }]
-      : []),
-  ];
+  const addonOptions = ADDON_KEYS.map((key) => ({
+    key,
+    label: texts[key],
+    percent: addons[key].percent,
+  }));
+  const addonAllocations = addonOptions.filter(({ key }) => addons[key].enabled);
   const totalAddonPercent = addonAllocations.reduce(
     (total, addon) => total + addon.percent,
     0,
@@ -1455,10 +1450,6 @@ export default function App() {
         }))
         .filter((asset) => asset.value > 0)
     : [];
-  const getFundsTitle = (key: AddonKey | keyof Portfolio["allocation"]) => {
-    return lang === "es" ? "Opciones de inversión" : "Investment options";
-  };
-
   const finalAssets = [
     ...adjustedAssetSummary.map((asset) => ({
       key: asset.key,
@@ -1467,42 +1458,26 @@ export default function App() {
       products: getSelectedFunds(asset.key).map(mapFundToProduct),
     })),
     ...addonAllocations.map((addon) => ({
-      key: addon.key,
-      label: addon.label,
-      percent: addon.percent,
+      ...addon,
       products: ADDON_PRODUCTS[addon.key],
     })),
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pb-16 pt-8">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <a
-              href="/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-600 hover:text-cyan-700 hover:underline"
-            >
-              <span aria-hidden>←</span>
-              {texts.back}
-            </a>
-            <h1 className="mt-3 text-3xl font-semibold text-slate-900">{texts.title}</h1>
-            <p className="mt-2 text-sm text-slate-600">{texts.subtitle}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-sm"
-              role="group"
-              aria-label={lang === "es" ? "Selector de tema" : "Theme switcher"}
-            >
+    <div className="screen">
+      <header className="topbar no-print">
+        <div>
+          <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold hover:underline">
+            <span aria-hidden="true">←</span>
+            {texts.back}
+          </a>
+          <div className="appearance-controls">
+            <div role="group" aria-label={lang === "es" ? "Selector de tema" : "Theme switcher"}>
               <button
                 type="button"
                 onClick={() => setThemeChoice("light")}
                 aria-label={lang === "es" ? "Tema claro" : "Light theme"}
                 aria-pressed={activeTheme === "light"}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  activeTheme === "light" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 <SunIcon />
               </button>
@@ -1511,25 +1486,15 @@ export default function App() {
                 onClick={() => setThemeChoice("dark")}
                 aria-label={lang === "es" ? "Tema oscuro" : "Dark theme"}
                 aria-pressed={activeTheme === "dark"}
-                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  activeTheme === "dark" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 <MoonIcon />
               </button>
             </div>
-            <div
-              className="inline-flex gap-1 rounded-xl border border-slate-200 bg-white p-1 text-sm shadow-sm"
-              role="group"
-              aria-label={texts.language}
-            >
+            <div role="group" aria-label={texts.language}>
               <button
                 type="button"
                 onClick={() => setLang("es")}
                 aria-pressed={lang === "es"}
-                className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  lang === "es" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 {texts.langES}
               </button>
@@ -1537,15 +1502,18 @@ export default function App() {
                 type="button"
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
-                className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                  lang === "en" ? "bg-cyan-600 text-white" : "text-slate-600 hover:bg-slate-100"
-                }`}
               >
                 {texts.langEN}
               </button>
             </div>
           </div>
-        </header>
+        </div>
+      </header>
+      <main className="page flex flex-col gap-6">
+        <div>
+          <h1>{texts.title}</h1>
+          <p className="mt-2 text-sm md:text-base">{texts.subtitle}</p>
+        </div>
 
         {phase === "intro" && (
           <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl">
@@ -2016,27 +1984,7 @@ export default function App() {
               </p>
               {showAddons && (
                 <div className="mt-6 grid gap-4 lg:grid-cols-3">
-                  {([
-                    {
-                      key: "gold",
-                      label: texts.gold,
-                    },
-                    {
-                      key: "realEstate",
-                      label: texts.realEstate,
-                    },
-                    ...(showBitcoin
-                      ? [
-                          {
-                            key: "bitcoin",
-                            label: texts.bitcoin,
-                          },
-                        ]
-                      : []),
-                  ] as Array<{
-                    key: AddonKey;
-                    label: string;
-                  }>).map((addon) => {
+                  {addonOptions.filter(({ key }) => key !== "bitcoin" || showBitcoin).map((addon) => {
                     const state = addons[addon.key];
                     const recommended = ADDON_RECOMMENDED[addon.key];
                     const max = ADDON_LIMITS[addon.key];
@@ -2254,7 +2202,7 @@ export default function App() {
                         )}
                       </ul>
                       <p className="mt-3 text-sm font-semibold text-slate-700">
-                        {getFundsTitle(asset.key)}
+                        {texts.fundsTitle}
                       </p>
                       <div className="mt-1 rounded-xl border border-slate-100 p-3">
                         <ul className="space-y-2 text-sm text-slate-600">
@@ -2412,7 +2360,7 @@ export default function App() {
             dragner.net
           </a>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

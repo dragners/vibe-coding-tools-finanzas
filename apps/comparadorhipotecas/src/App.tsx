@@ -186,15 +186,15 @@ const PRODUCT_LABEL: Record<ProductKey, string> = { nom: "Nom", sh: "SH", sv: "S
 const TEXTS = {
   es: {
     back: "Volver a Inicio",
-    title: "Comparador de Ofertas de Hipoteca",
-    subtitle: "Compara fácilmente las ofertas de hipotecas calculando el TIN y el TAE teniendo en cuenta todos los productos que bonifican las hipotecas.",
-    amount: "Importe a Financiar",
+    title: "Comparador de hipotecas",
+    subtitle: "Compara cuotas, TAE y coste total con y sin bonificaciones.",
+    amount: "Importe a financiar",
     amountInfo: "En el Importe a financiar no incluyas la entrada ni otros impuestos.",
     term: "Plazo",
     lines: "Ofertas a comparar",
     addLine: "Añadir hipoteca",
-    shareLink: "Link permanente",
-    shareCopied: "Link copiado",
+    shareLink: "Compartir",
+    shareCopied: "Enlace copiado",
     shareReady: "Listo para compartir",
     max10: "Máx. 10",
     bank: "Banco",
@@ -242,13 +242,13 @@ const TEXTS = {
   en: {
     back: "Back to Home",
     title: "Mortgage Offer Comparator",
-    subtitle: "This tool compares mortgage offers computing nominal rate (TIN) and APR (TAE), taking into account all discount-linked products.",
+    subtitle: "Compare payments, APR and total cost with and without discounts.",
     amount: "Amount to finance",
     amountInfo: "Do not include the down payment or taxes in the financed amount.",
     term: "Term",
     lines: "Offers to compare",
     addLine: "Add mortgage",
-    shareLink: "Permanent link",
+    shareLink: "Share",
     shareCopied: "Link copied",
     shareReady: "Ready to share",
     max10: "Max 10",
@@ -355,7 +355,7 @@ function InfoTip({ content, label = 'Información', side = 'bottom', className =
   );
 }
 
-function PercentInput({ value, min, max, onChange, t }: { value: number; min: number; max: number; onChange: (v: number) => void; t: I18n; }) {
+function PercentInput({ label, value, min, max, onChange, t }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; t: I18n; }) {
   const [text, setText] = useState<string>(toComma2(value));
   const [dotError, setDotError] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -403,7 +403,7 @@ function PercentInput({ value, min, max, onChange, t }: { value: number; min: nu
     <div className="relative">
       <input
         type="text"
-        inputMode="decimal"
+        inputMode="decimal" aria-label={label}
         className={`w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 ${dotError ? 'border-red-500 ring-red-400 focus:ring-red-400' : 'focus:ring-cyan-500 focus:border-cyan-500'}`}
         value={text}
         onChange={(e) => apply(e.target.value)}
@@ -443,7 +443,7 @@ function PercentInput({ value, min, max, onChange, t }: { value: number; min: nu
   );
 }
 
-function MoneyInput({ value, onChange, t }: { value: number; onChange: (v: number) => void; t: I18n; }) {
+function MoneyInput({ label, value, onChange, t }: { label: string; value: number; onChange: (v: number) => void; t: I18n; }) {
   const [text, setText] = useState<string>(toComma2(value));
   const [dotError, setDotError] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -471,7 +471,7 @@ function MoneyInput({ value, onChange, t }: { value: number; onChange: (v: numbe
     <div className="relative">
       <input
         type="text"
-        inputMode="decimal"
+        inputMode="decimal" aria-label={label}
         className={`w-full border rounded-xl p-2 pr-8 focus:outline-none focus:ring-2 ${dotError ? 'border-red-500 ring-red-400 focus:ring-red-400' : 'focus:ring-cyan-500 focus:border-cyan-500'}`}
         value={text}
         onChange={(e) => apply(e.target.value)}
@@ -534,6 +534,8 @@ export default function App() {
   const t: I18n = TEXTS[lang];
   const locale = lang === "es" ? "es-ES" : "en-GB";
   const activeTheme = resolveTheme(themeChoice);
+  const label = (spanish: string, english: string) => lang === "es" ? spanish : english;
+  const products: Record<ProductKey, string> = { nom: t.payroll, sh: t.homeIns, sv: t.lifeIns, otros: t.others };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -576,6 +578,9 @@ export default function App() {
   const nMonths = useMemo(() => Math.round(years * 12), [years]);
 
   const [lines, setLines] = useState<MortgageLine[]>([newLine(1), newLine(2)]);
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const allOpen = lines.length > 0 && lines.every(line => expanded.includes(line.id));
+  const toggleAll = () => setExpanded(allOpen ? [] : lines.map(line => line.id));
   const [shareUrl, setShareUrl] = useState<string>("");
   const [shareCopied, setShareCopied] = useState<boolean>(false);
 
@@ -600,7 +605,10 @@ export default function App() {
   const canAdd = lines.length < 10;
 
   const addLine = () => { if (!canAdd) return; setLines(prev => [...prev, newLine(prev.length + 1)]); };
-  const deleteLine = (id: string) => setLines(prev => prev.filter(l => l.id !== id));
+  const deleteLine = (id: string) => {
+    setLines(prev => prev.filter(l => l.id !== id));
+    setExpanded(prev => prev.filter(key => key !== id));
+  };
 
   const updateLine = (id: string, patch: Partial<MortgageLine>) => {
     setLines(prev => prev.map(l => (l.id === id ? { ...l, ...patch, products: patch.products ? { ...l.products, ...patch.products } : l.products } : l)));
@@ -628,27 +636,19 @@ export default function App() {
     ...calculateMortgageOffer(amount, nMonths, line.tinPct, line.upfrontCost, Object.values(line.products)),
   })), [lines, amount, nMonths]);
 
+
+  const ranked = computed.map((offer, index) => ({
+    ...offer,
+    index,
+    lowest: Math.min(offer.totalNo, offer.totalYesWithProd),
+  })).sort((a, b) => a.lowest - b.lowest);
+  const [best, second] = ranked;
+  const tied = second && Math.round(second.lowest * 100) === Math.round(best.lowest * 100);
+
   return (
     <>
-      <div className="relative min-h-screen text-gray-900">
-        <style>{`
-          .landing-bg{position:fixed;inset:0;z-index:-1;background:
-            radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.12), transparent 60%),
-            radial-gradient(900px 600px at 90% -10%, rgba(2,132,199,.10), transparent 60%),
-            linear-gradient(180deg,#fff 0%,#f8fbff 60%,#fff 100%),
-            linear-gradient(to bottom, rgba(15,23,42,.04) 1px, transparent 1px),
-            linear-gradient(to right, rgba(15,23,42,.04) 1px, transparent 1px);
-            background-size:auto,auto,100% 100%,24px 24px,24px 24px;background-position:center}
-          html[data-theme="dark"] .landing-bg{background:
-            radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.20), transparent 62%),
-            radial-gradient(900px 600px at 90% -10%, rgba(8,47,73,.55), transparent 62%),
-            linear-gradient(180deg,#020617 0%,#0f172a 60%,#020617 100%),
-            linear-gradient(to bottom, rgba(148,163,184,.10) 1px, transparent 1px),
-            linear-gradient(to right, rgba(148,163,184,.10) 1px, transparent 1px)}
-        `}</style>
-        <div className="landing-bg" aria-hidden="true" />
-
-        <div className="sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-gray-200">
+      <div className="screen">
+        <div className="topbar bg-white/80 backdrop-blur border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
             <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-600 hover:text-cyan-700 hover:underline">
               <span aria-hidden="true">←</span>{TEXTS[lang].back}
@@ -708,9 +708,32 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto p-6">
-          <h1 className="text-3xl md:text-4xl font-extrabold mb-2">{t.title}</h1>
-          <p className="text-sm md:text-base text-gray-700 mb-6">{t.subtitle}</p>
+        <div className="page">
+          <div className="heading">
+            <h1>{t.title}</h1>
+            <div className="heading-actions no-print">
+              <button
+                type="button"
+                className="expand"
+                onClick={toggleAll}
+                aria-expanded={allOpen}
+                disabled={!lines.length}
+              >
+                {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
+              </button>
+              <button type="button" className="share" onClick={onShare}>
+                {t.shareLink}
+              </button>
+            </div>
+          </div>
+          <p className="text-sm md:text-base text-gray-700 mb-6 mt-2">{t.subtitle}</p>
+          {shareUrl && (
+            <div className="share-panel no-print" role="status">
+              <label htmlFor="share-url">{t.shareReady}</label>
+              <input id="share-url" type="text" value={shareUrl} readOnly onFocus={e => e.currentTarget.select()} />
+              {shareCopied && <span>{t.shareCopied}</span>}
+            </div>
+          )}
 
           <div className="space-y-6">
             <div className="bg-white rounded-2xl shadow p-4 space-y-4">
@@ -721,113 +744,216 @@ export default function App() {
                     <InfoTip className="ml-1" content={t.amountInfo} label="Información: Importe a financiar" />
                   </label>
                   <div className="relative mt-1">
-                    <input type="number" className="w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
-                      value={amount} onChange={(e)=>setAmount(clamp(Number(e.target.value)||0,0,50_000_000))} min={0} step={1000} />
-                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">€</span>
+                    <input
+                      type="number"
+                      className="w-full border rounded-xl p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
+                      aria-label={t.amount}
+                      value={amount}
+                      onChange={(e) => setAmount(clamp(Number(e.target.value) || 0, 0, 50_000_000))}
+                      min={0}
+                      step={1000}
+                    />
+                    <span className="absolute inset-y-0 right-3 flex items-center text-gray-500 pointer-events-none">
+                      €
+                    </span>
                   </div>
                 </div>
                 <div>
                   <label className="block text-base md:text-lg font-semibold">{t.term}</label>
                   <div className="space-y-1.5 mt-1">
-                    <input type="range" className="w-full accent-cyan-600" min={MIN_YEARS} max={MAX_YEARS} step={1} value={years}
-                      onChange={(e)=>setYears(clampYears(Number(e.target.value)))} />
-                    <div className="text-center text-sm font-medium">{years} {lang === 'es' ? (years === 1 ? 'año' : 'años') : (years === 1 ? 'yr' : 'yrs')}</div>
+                    <input
+                      type="range"
+                      className="w-full accent-cyan-600"
+                      min={MIN_YEARS}
+                      max={MAX_YEARS}
+                      step={1}
+                      aria-label={t.term}
+                      value={years}
+                      onChange={(e) => setYears(clampYears(Number(e.target.value)))}
+                    />
+                    <div className="text-center text-sm font-medium">
+                      {years} {lang === "es" ? (years === 1 ? "año" : "años") : years === 1 ? "yr" : "yrs"}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-
-            <div className="bg-white rounded-2xl shadow p-4">
-              <div className="flex items-center justify-between mb-3">
+            {best && (
+              <div className="result best" aria-live="polite">
+                {label("Menor coste total", "Lowest total cost")} ·{" "}
+                {tied ? label("Empate", "Tie") : best.bank || label("Oferta ", "Offer ") + (best.index + 1)}
+                <strong>{formatEUR(best.lowest, locale)}</strong>
+                {!tied && (best.totalNo <= best.totalYesWithProd ? t.noDiscounts : t.withDiscounts)}
+                {second && !tied && (
+                  <>
+                    {" · "}{formatEUR(second.lowest - best.lowest, locale)}{" "}
+                    {label("menos que la siguiente oferta", "less than the next offer")}
+                  </>
+                )}
+              </div>
+            )}
+            <div>
+              <div className="flex flex-wrap gap-y-2 items-center justify-between mb-3">
                 <h2 className="font-semibold">{t.lines}</h2>
-                <div className="flex items-center gap-2">
-                  <button onClick={onShare} className="px-3 py-1.5 text-sm rounded-lg border border-cyan-600 text-cyan-700 hover:bg-cyan-50">
-                    {t.shareLink}
+                <div className="flex flex-wrap gap-y-2 items-center gap-2">
+                  <button
+                    onClick={addLine}
+                    disabled={!canAdd}
+                    className="px-3 py-1.5 text-sm rounded-lg bg-cyan-600 text-white disabled:opacity-50"
+                  >
+                    + {t.addLine}
                   </button>
-                  <button onClick={addLine} disabled={!canAdd} className="px-3 py-1.5 text-sm rounded-lg bg-cyan-600 text-white disabled:opacity-50">+ {t.addLine}</button>
                   <span className="text-xs text-gray-500">{t.max10}</span>
                 </div>
               </div>
-              {shareUrl && (
-                <div className="mb-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-                    {t.shareReady}
-                  </p>
-                  <div className="mt-3 flex flex-1 flex-wrap items-center gap-3">
-                    <input
-                      type="text"
-                      readOnly
-                      value={shareUrl}
-                      className="min-w-[260px] flex-1 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs text-slate-700 shadow-sm"
-                    />
-                    {shareCopied && (
-                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                        {t.shareCopied}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-10 gap-3 text-xs font-medium text-gray-600 border-b pb-2">
-                <div className="col-span-2">{t.bank}</div>
-                <div className="col-span-1 inline-flex items-center gap-1">{t.tinBase}
-                  <InfoTip className="ml-1" content={t.tinInfo} label="Información: TIN" />
-                </div>
-                <div className="col-span-1">
-                  <span>{t.payroll}</span>
-                  <InfoTip className="ml-1" content={t.payrollInfo} label="Información: Nómina" />
-                  <br/>
-                  <span className="font-normal">{t.bonif}</span>
-                </div>
-                <div className="col-span-2">{t.homeIns}<br/><span className="font-normal">{t.bonif} · {t.annualCost}</span></div>
-                <div className="col-span-2">{t.lifeIns}<br/><span className="font-normal">{t.bonif} · {t.annualCost}</span></div>
-                <div className="col-span-2">{t.others}<br/><span className="font-normal">{t.bonif} · {t.annualCost}</span></div>
-              </div>
-
-              <div className="space-y-3 mt-2">
-                {lines.map((l) => (
-                  <div key={l.id} className="relative grid grid-cols-10 gap-3 items-start pr-6">
-                    <div className="col-span-2">
-                      <input className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
-                      value={l.bank} onChange={(e)=>updateLine(l.id,{ bank:e.target.value.slice(0,20) })} maxLength={20} />
-                      <label className="block mt-2 text-xs">
+              <div className="offers">
+                {computed.map((l, i) => (
+                  <div className="bg-white rounded-2xl shadow p-4 space-y-3" key={l.id}>
+                    <div className="flex justify-between">
+                      <h2>
+                        {label("Oferta", "Offer")} {i + 1}
+                      </h2>
+                      <button
+                        type="button"
+                        aria-label={t.delete}
+                        onClick={() => deleteLine(l.id)}
+                        className="p-1 text-red-600 hover:text-red-700"
+                        title={t.delete}
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="w-4 h-4"
+                        >
+                          <path d="M3.75 6.75h16.5" />
+                          <path d="M9.75 3.75h4.5a1 1 0 0 1 1 1v2H8.75v-2a1 1 0 0 1 1-1z" />
+                          <path d="M6.75 6.75l.9 11.1A2.25 2.25 0 0 0 9.9 20.25h4.2a2.25 2.25 0 0 0 2.25-2.4l.9-11.1" />
+                          <path d="M10 10.5v7" />
+                          <path d="M14 10.5v7" />
+                        </svg>
+                      </button>
+                    </div>
+                    <label className="block text-sm">
+                      {t.bank}{" "}
+                      <input
+                        className="w-full border rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
+                        value={l.bank}
+                        onChange={(e) => updateLine(l.id, { bank: e.target.value.slice(0, 20) })}
+                        maxLength={20}
+                      />
+                    </label>
+                    <div className="paired items-end">
+                      <div>
+                        <div className="text-sm mb-1">
+                          {t.tinBase}
+                          <InfoTip content={t.tinInfo} label="TIN" />
+                        </div>
+                        <div className="col-span-1">
+                          <PercentInput
+                            label={t.tinBase}
+                            value={l.tinPct}
+                            min={0}
+                            max={30}
+                            onChange={(v) => updateLine(l.id, { tinPct: v })}
+                            t={t}
+                          />
+                        </div>
+                      </div>
+                      <label className="block text-sm">
                         {t.upfrontCost}
                         <input
-                          type="number" min={0} max={1_000_000} step={0.01}
-                          className="mt-1 w-full rounded-lg border px-2 py-1"
+                          type="number"
+                          min={0}
+                          max={1_000_000}
+                          step={0.01}
+                          className="mt-1 w-full rounded-xl border p-2 text-base"
                           value={l.upfrontCost}
-                          onChange={event => updateLine(l.id, { upfrontCost: clampNum(Number(event.target.value), 0, 1_000_000) })}
+                          onChange={(event) =>
+                            updateLine(l.id, { upfrontCost: clampNum(Number(event.target.value), 0, 1_000_000) })
+                          }
                         />
                       </label>
                     </div>
-                    <div className="col-span-1"><PercentInput value={l.tinPct} min={0} max={30} onChange={(v)=>updateLine(l.id,{ tinPct: v })} t={t} /></div>
-                    <div className="col-span-1"><PercentInput value={l.products.nom.bonifPct} min={0} max={5} onChange={(v)=>updateProduct(l.id,'nom',{ bonifPct: v })} t={t} /></div>
-                    {["sh","sv","otros"].map((k) => (
-                      <div key={k} className="col-span-2 grid grid-cols-2 gap-2">
-                        <PercentInput value={l.products[k as ProductKey].bonifPct} min={0} max={5} onChange={(v)=>updateProduct(l.id,k as ProductKey,{ bonifPct: v })} t={t} />
-                        <MoneyInput value={l.products[k as ProductKey].annualCost} onChange={(v)=>updateProduct(l.id,k as ProductKey,{ annualCost: v })} t={t} />
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      aria-label={t.delete}
-                      onClick={() => deleteLine(l.id)}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-red-600 hover:text-red-700"
-                      title={t.delete}
+                    <details
+                      open={expanded.includes(l.id)}
+                      onToggle={(event) => {
+                        const open = event.currentTarget.open;
+                        setExpanded((ids) =>
+                          ids.includes(l.id) === open
+                            ? ids
+                            : open
+                              ? [...ids, l.id]
+                              : ids.filter((id) => id !== l.id),
+                        );
+                      }}
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
-                        <path d="M3.75 6.75h16.5"/>
-                        <path d="M9.75 3.75h4.5a1 1 0 0 1 1 1v2H8.75v-2a1 1 0 0 1 1-1z"/>
-                        <path d="M6.75 6.75l.9 11.1A2.25 2.25 0 0 0 9.9 20.25h4.2a2.25 2.25 0 0 0 2.25-2.4l.9-11.1"/>
-                        <path d="M10 10.5v7"/><path d="M14 10.5v7"/>
-                      </svg>
-                    </button>
+                      <summary className="cursor-pointer">
+                        {t.products} · {Object.values(l.products).filter((x) => x.enabled).length} / 4
+                      </summary>
+                      <div className="space-y-3 pt-3">
+                        {(["nom", "sh", "sv", "otros"] as ProductKey[]).map((k) => (
+                          <div key={k}>
+                            <div className="flex gap-2">
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  checked={l.products[k].enabled}
+                                  onChange={(e) => updateProduct(l.id, k, { enabled: e.target.checked })}
+                                />{" "}
+                                {products[k]}
+                              </label>
+                              {k === "nom" && <InfoTip content={t.payrollInfo} label={t.payroll} />}
+                            </div>
+                            <div className="paired text-sm mt-1">
+                              <div>
+                                {t.bonif}
+                                <PercentInput
+                                  label={products[k] + " · " + t.bonif}
+                                  value={l.products[k].bonifPct}
+                                  min={0}
+                                  max={5}
+                                  onChange={(v) => updateProduct(l.id, k, { bonifPct: v })}
+                                  t={t}
+                                />
+                              </div>
+                              {k !== "nom" && (
+                                <div>
+                                  {t.annualCost}
+                                  <MoneyInput
+                                    label={products[k] + " · " + t.annualCost}
+                                    value={l.products[k].annualCost}
+                                    onChange={(v) => updateProduct(l.id, k, { annualCost: v })}
+                                    t={t}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                    <div className="highlight paired">
+                      {[false, true].map((withProducts) => (
+                        <div key={String(withProducts)}>
+                          {withProducts ? t.withDiscounts : t.noDiscounts}
+                          <b>
+                            {formatEUR(withProducts ? l.monthlyYes : l.monthlyNo, locale)} / {label("mes", "mo")}
+                          </b>
+                          {t.taeNo} {formatPct(withProducts ? l.taeYes : l.taeNo, locale)}
+                          <div className="mt-2">Total</div>
+                          <b>{formatEUR(withProducts ? l.totalYesWithProd : l.totalNo, locale)}</b>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-
             <div className="bg-white rounded-2xl shadow p-4">
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
@@ -875,7 +1001,7 @@ export default function App() {
                           <td className="py-2 pr-3 text-center border-l-2 border-gray-200">
                             <div className="inline-flex gap-0 justify-center" role="group" aria-label={t.selector}>
                               {(["nom","sh","sv","otros"] as ProductKey[]).map((k) => (
-                                <label key={k} className="cursor-pointer">
+                                <label key={k} className="relative cursor-pointer">
                                   <input type="checkbox" className="sr-only peer" checked={line.products[k].enabled}
                                     onChange={(e)=>updateProduct(line.id,k,{ enabled: e.target.checked })} />
                                   <span className="px-1.5 py-0.5 text-[10px] border border-gray-300 block select-none text-gray-700 hover:bg-gray-50 peer-checked:bg-cyan-600 peer-checked:text-white peer-checked:border-cyan-600 -ml-px first:ml-0 rounded-none first:rounded-l-full last:rounded-r-full">

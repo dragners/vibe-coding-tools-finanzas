@@ -2060,20 +2060,13 @@ export default function App() {
                 {texts.mockNotice}
               </div>
             ) : null}
-            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-              <div
-                className="inline-flex gap-1 rounded-xl border border-gray-200 bg-white/90 p-1 shadow-sm"
-                role="group"
-                aria-label={lang === "es" ? "Selector de tema" : "Theme switcher"}
-              >
+            <div className="appearance-controls">
+              <div role="group" aria-label={lang === "es" ? "Selector de tema" : "Theme switcher"}>
                 <button
                   type="button"
                   onClick={() => setThemeChoice("light")}
                   aria-label={lang === "es" ? "Tema claro" : "Light theme"}
                   aria-pressed={activeTheme === "light"}
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                    activeTheme === "light" ? "bg-cyan-600 text-white" : "text-gray-700 hover:bg-gray-100"
-                  }`}
                 >
                   <SunIcon />
                 </button>
@@ -2082,21 +2075,15 @@ export default function App() {
                   onClick={() => setThemeChoice("dark")}
                   aria-label={lang === "es" ? "Tema oscuro" : "Dark theme"}
                   aria-pressed={activeTheme === "dark"}
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                    activeTheme === "dark" ? "bg-cyan-600 text-white" : "text-gray-700 hover:bg-gray-100"
-                  }`}
                 >
                   <MoonIcon />
                 </button>
               </div>
-              <div className="inline-flex gap-1 rounded-xl border border-gray-200 bg-white/90 p-1 shadow-sm" role="group" aria-label="Language">
+              <div role="group" aria-label="Language">
                 <button
                   type="button"
                   onClick={() => setLang("es")}
                   aria-pressed={lang === "es"}
-                  className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                    lang === "es" ? "bg-cyan-600 text-white" : "text-gray-700 hover:bg-gray-100"
-                  }`}
                 >
                   {texts.langES}
                 </button>
@@ -2104,9 +2091,6 @@ export default function App() {
                   type="button"
                   onClick={() => setLang("en")}
                   aria-pressed={lang === "en"}
-                  className={`inline-flex h-9 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                    lang === "en" ? "bg-cyan-600 text-white" : "text-gray-700 hover:bg-gray-100"
-                  }`}
                 >
                   {texts.langEN}
                 </button>

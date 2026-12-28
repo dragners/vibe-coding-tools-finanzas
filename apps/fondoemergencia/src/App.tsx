@@ -30,9 +30,9 @@ const resolveTheme = (themeChoice: ThemeMode | null): ThemeMode => {
 const texts = {
   es: {
     back: 'Volver a Inicio',
-    title: 'Fondo de Emergencia',
-    shareLink: 'Link permanente',
-    shareCopied: 'Link copiado',
+    title: 'Fondo de emergencia',
+    shareLink: 'Compartir',
+    shareCopied: 'Enlace copiado',
     shareReady: 'Listo para compartir',
     subtitle:
       'Calcula cuántos meses de gastos esenciales cubriría tu fondo de emergencia. La referencia general es de 3 a 6 meses y el objetivo puede subir si tus ingresos son inestables o tienes personas a cargo.',
@@ -67,8 +67,8 @@ const texts = {
     useRecommended: 'Usar recomendado',
     emergencyFundTitle: 'Fondo de Emergencia',
     recommendationsTitle: 'Recomendaciones',
+    benchmark: 'usa como referencia de 3 a 6 meses de gastos esenciales.',
     recommendationsList: [
-      'Finanzas para Todos usa como referencia de 3 a 6 meses de gastos esenciales.',
       'La duración estimada del paro ajusta el objetivo, que sigue cubriendo el gasto esencial completo.',
       'Mantén una parte del fondo disponible de inmediato para usar de un momento a otro.',
       'Mantén el dinero en productos líquidos y de bajo riesgo, como cuentas de ahorro de disponibilidad inmediata.',
@@ -87,7 +87,7 @@ const texts = {
   en: {
     back: 'Back to Home',
     title: 'Emergency Fund',
-    shareLink: 'Permanent link',
+    shareLink: 'Share',
     shareCopied: 'Link copied',
     shareReady: 'Ready to share',
     subtitle:
@@ -123,8 +123,8 @@ const texts = {
     useRecommended: 'Use recommended',
     emergencyFundTitle: 'Emergency Fund',
     recommendationsTitle: 'Recommendations',
+    benchmark: 'uses 3 to 6 months of essential expenses as a general benchmark.',
     recommendationsList: [
-      'Finanzas para Todos uses 3 to 6 months of essential expenses as a general benchmark.',
       'Estimated benefit duration adjusts the target, which still covers all essential spending.',
       'Keep part of the fund immediately available so you can use it right away.',
       'Keep the fund in liquid, low-risk products such as instant-access savings accounts.',
@@ -282,6 +282,7 @@ function EuroInput({
           type="number"
           min={0}
           step={10}
+          aria-label={label}
           value={value}
           onChange={(event) => onChange(clamp(Number(event.target.value) || 0, 0, 999_999))}
           className="w-full rounded-xl border border-gray-300 p-2 pr-10 focus:outline-none focus:ring-2 focus:ring-cyan-500"
@@ -296,6 +297,9 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(getStoredLang);
   const [themeChoice, setThemeChoice] = useState<ThemeMode | null>(getStoredThemeChoice);
   const activeTheme = resolveTheme(themeChoice);
+  const label = (spanish: string, english: string) => lang === "es" ? spanish : english;
+  const [allOpen, setAllOpen] = useState(false);
+  const toggleAll = () => setAllOpen(open => !open);
   const t = texts[lang];
   const locale = lang === 'es' ? 'es-ES' : 'en-GB';
 
@@ -619,25 +623,8 @@ export default function App() {
 
   return (
     <>
-      <div className="relative min-h-screen text-gray-900">
-        <style>{`
-          .landing-bg{position:fixed;inset:0;z-index:-1;background:
-            radial-gradient(900px 600px at 10% 0%,rgba(14,165,233,.12),transparent 60%),
-            radial-gradient(900px 600px at 90% -10%,rgba(2,132,199,.10),transparent 60%),
-            linear-gradient(180deg,#fff 0%,#f8fbff 60%,#fff 100%),
-            linear-gradient(to bottom,rgba(15,23,42,.04) 1px,transparent 1px),
-            linear-gradient(to right,rgba(15,23,42,.04) 1px,transparent 1px);
-            background-size:auto,auto,100% 100%,24px 24px,24px 24px;background-position:center}
-          html[data-theme="dark"] .landing-bg{background:
-            radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.20), transparent 62%),
-            radial-gradient(900px 600px at 90% -10%, rgba(8,47,73,.55), transparent 62%),
-            linear-gradient(180deg,#020617 0%,#0f172a 60%,#020617 100%),
-            linear-gradient(to bottom, rgba(148,163,184,.10) 1px, transparent 1px),
-            linear-gradient(to right, rgba(148,163,184,.10) 1px, transparent 1px)}
-        `}</style>
-        <div className="landing-bg" aria-hidden="true" />
-
-        <div className="sticky top-0 z-10 border-b border-gray-200 bg-white/80 backdrop-blur">
+      <div className="screen">
+        <div className="topbar border-b border-gray-200 bg-white/80 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
             <a
               href="/"
@@ -699,225 +686,258 @@ export default function App() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-6xl space-y-6 p-6">
+        <div className="page space-y-6">
           <div>
-            <h1 className="text-3xl font-extrabold md:text-4xl">{t.title}</h1>
+            <div className="heading">
+              <h1>{t.title}</h1>
+              <div className="heading-actions no-print">
+                <button type="button" className="expand" onClick={toggleAll} aria-expanded={allOpen}>
+                  {allOpen ? label("Contraer detalles", "Collapse details") : label("Mostrar todo", "Expand all")}
+                </button>
+                <button type="button" className="share" onClick={onShare}>
+                  {t.shareLink}
+                </button>
+              </div>
+            </div>
             <p className="mt-2 max-w-4xl text-sm text-gray-700 md:text-base">{t.subtitle}</p>
+            {shareUrl && (
+              <div className="share-panel no-print" role="status">
+                <label htmlFor="share-url">{t.shareReady}</label>
+                <input id="share-url" type="text" value={shareUrl} readOnly onFocus={e => e.currentTarget.select()} />
+                {shareCopied && <span>{t.shareCopied}</span>}
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="space-y-4 rounded-2xl bg-white p-4 shadow">
-              <h2 className="text-lg font-semibold">{t.householdTitle}</h2>
+          <div className="calculator">
+            <div className="space-y-4">
+              <div className="space-y-4 rounded-2xl bg-white p-4 shadow">
+                <h2 className="text-lg font-semibold">{t.householdTitle}</h2>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">{t.forWhom}</label>
-                <div className="flex gap-2">
-                  <label className="flex-1 cursor-pointer">
-                    <input
-                      type="radio"
-                      className="peer sr-only"
-                      name="householdType"
-                      checked={householdType === 'solo'}
-                      onChange={() => setHouseholdType('solo')}
-                    />
-                    <span className="block select-none rounded-lg border border-gray-300 py-1.5 text-center text-sm peer-checked:border-cyan-600 peer-checked:bg-cyan-600 peer-checked:text-white">
-                      {t.onlyMe}
-                    </span>
-                  </label>
-                  <label className="flex-1 cursor-pointer">
-                    <input
-                      type="radio"
-                      className="peer sr-only"
-                      name="householdType"
-                      checked={householdType === 'familia'}
-                      onChange={() => setHouseholdType('familia')}
-                    />
-                    <span className="block select-none rounded-lg border border-gray-300 py-1.5 text-center text-sm peer-checked:border-cyan-600 peer-checked:bg-cyan-600 peer-checked:text-white">
-                      {t.withFamily}
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">
-                    {t.incomeCount}
-                    <InfoTip content={t.incomeCountInfo} label={t.incomeCount} className="ml-1" />
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={householdType === 'solo' ? 1 : 2}
-                    disabled={householdType === 'solo'}
-                    value={incomeSources}
-                    onChange={(event) =>
-                      setIncomeSources(
-                        clamp(Math.round(Number(event.target.value) || 1), 1, householdType === 'solo' ? 1 : 2),
-                      )
-                    }
-                    className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">{t.dependents}</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={8}
-                    value={dependents}
-                    onChange={(event) => setDependents(clamp(Math.round(Number(event.target.value) || 0), 0, 8))}
-                    className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">{t.employmentStatus}</label>
-                <div className="space-y-2">
-                  {employmentStatuses.map((status, index) => (
-                    <div key={index}>
-                      <label className="mb-1 block text-xs font-medium text-gray-500">
-                        {t.workerPrefix} {index + 1}
-                      </label>
-                      <select
-                        value={status}
-                        onChange={(event) => updateEmploymentStatus(index, event.target.value as EmploymentStatus)}
-                        className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                      >
-                        <option value="funcionario">{t.publicWorker}</option>
-                        <option value="cuenta_ajena_con_paro">{t.salariedWithBenefit}</option>
-                        <option value="cuenta_ajena_sin_paro">{t.salariedNoBenefit}</option>
-                        <option value="autonomo_sin_paro">{t.selfEmployed}</option>
-                      </select>
-                      {status === 'cuenta_ajena_con_paro' && (
-                        <div className="mt-2">
-                          <label className="mb-1 block text-xs font-medium text-gray-500">{t.unemploymentMonths}</label>
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="range"
-                              min={0}
-                              max={24}
-                              step={1}
-                              value={unemploymentBenefitMonthsByWorker[index] ?? 12}
-                              onChange={(event) => updateUnemploymentMonths(index, Number(event.target.value) || 0)}
-                              className="flex-1 accent-cyan-600"
-                            />
-                            <span className="w-12 text-right text-sm font-medium">
-                              {unemploymentBenefitMonthsByWorker[index] ?? 12}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                  {employmentStatuses.length === 0 && (
-                    <p className="text-xs text-gray-500">{t.incomeCountInfo}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3 rounded-2xl bg-white p-4 shadow">
-              <h2 className="text-lg font-semibold">{t.expensesTitle}</h2>
-              <EuroInput label={t.housing} value={housingCost} onChange={setHousingCost} />
-              <EuroInput label={t.food} value={foodCost} onChange={setFoodCost} />
-              <EuroInput label={t.loans} value={loansCost} onChange={setLoansCost} />
-              <EuroInput label={t.utilities} value={utilitiesCost} onChange={setUtilitiesCost} />
-              <EuroInput label={t.transport} value={transportCost} onChange={setTransportCost} />
-              <EuroInput label={t.healthEducation} value={healthEducationCost} onChange={setHealthEducationCost} />
-              <EuroInput label={t.otherNecessary} value={otherEssentialCost} onChange={setOtherEssentialCost} />
-            </div>
-
-            <div className="space-y-4 rounded-2xl bg-white p-4 shadow">
-              <h2 className="text-lg font-semibold">{t.targetTitle}</h2>
-
-              <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-cyan-700">{t.recommendedMonths}</p>
-                <p className="mt-1 text-2xl font-extrabold text-cyan-700">
-                  {recommendedMonths} {t.months}
-                </p>
-                <p className="mt-1 text-xs text-cyan-700">{t.recommendedByProfile}</p>
-              </div>
-
-              <div>
-                <div className="mb-1 flex items-center justify-between gap-3">
-                  <label className="text-sm font-medium text-gray-700">{t.monthsToCover}</label>
-                  {isMonthsCustomized && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsMonthsCustomized(false);
-                        setSelectedMonths(recommendedMonths);
-                      }}
-                      className="rounded-full border border-cyan-600 px-3 py-1 text-xs font-semibold text-cyan-700 hover:bg-cyan-50"
-                    >
-                      {t.useRecommended}
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    min={0}
-                    max={24}
-                    step={1}
-                    value={selectedMonths}
-                    onChange={(event) => {
-                      setSelectedMonths(Number(event.target.value));
-                      setIsMonthsCustomized(true);
-                    }}
-                    className="flex-1 accent-cyan-600"
-                  />
-                  <span className="w-14 text-right text-sm font-medium">{selectedMonths}</span>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-cyan-700">
-                  {t.emergencyFundTitle}
-                </p>
-                <p className="mt-1 text-3xl font-extrabold text-cyan-700">{formatEUR(selectedFundTarget)}</p>
-                <p className="mt-1 text-xs text-cyan-700">
-                  {selectedMonths} {t.months} x {formatEUR(totalEssentialMonthly)}
-                </p>
-              </div>
-
-              <div className="no-print">
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={onShare}
-                    className="rounded-full border border-cyan-600 bg-cyan-600 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:border-cyan-700 hover:bg-cyan-700"
-                  >
-                    {t.shareLink}
-                  </button>
-                </div>
-                {shareUrl && (
-                  <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">{t.shareReady}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">{t.forWhom}</label>
+                  <div className="flex gap-2">
+                    <label className="flex-1 cursor-pointer">
                       <input
-                        type="text"
-                        value={shareUrl}
-                        readOnly
-                        className="min-w-[220px] flex-1 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs text-gray-700 shadow-sm"
+                        type="radio"
+                        className="peer sr-only"
+                        name="householdType"
+                        checked={householdType === "solo"}
+                        onChange={() => setHouseholdType("solo")}
                       />
-                      {shareCopied && (
-                        <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                          {t.shareCopied}
-                        </span>
-                      )}
-                    </div>
+                      <span className="block select-none rounded-lg border border-gray-300 py-1.5 text-center text-sm peer-checked:border-cyan-600 peer-checked:bg-cyan-600 peer-checked:text-white">
+                        {t.onlyMe}
+                      </span>
+                    </label>
+                    <label className="flex-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        className="peer sr-only"
+                        name="householdType"
+                        checked={householdType === "familia"}
+                        onChange={() => setHouseholdType("familia")}
+                      />
+                      <span className="block select-none rounded-lg border border-gray-300 py-1.5 text-center text-sm peer-checked:border-cyan-600 peer-checked:bg-cyan-600 peer-checked:text-white">
+                        {t.withFamily}
+                      </span>
+                    </label>
                   </div>
-                )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 items-end">
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">
+                      {t.incomeCount}
+                      <InfoTip content={t.incomeCountInfo} label={t.incomeCount} className="ml-1" />
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={householdType === "solo" ? 1 : 2}
+                      disabled={householdType === "solo"}
+                      aria-label={t.incomeCount}
+                      value={incomeSources}
+                      onChange={(event) =>
+                        setIncomeSources(
+                          clamp(Math.round(Number(event.target.value) || 1), 1, householdType === "solo" ? 1 : 2),
+                        )
+                      }
+                      className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">{t.dependents}</label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={8}
+                      aria-label={t.dependents}
+                      value={dependents}
+                      onChange={(event) => setDependents(clamp(Math.round(Number(event.target.value) || 0), 0, 8))}
+                      className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">{t.employmentStatus}</label>
+                  <div className="space-y-2">
+                    {employmentStatuses.map((status, index) => (
+                      <div key={index}>
+                        <label className="mb-1 block text-xs font-medium text-gray-500">
+                          {t.workerPrefix} {index + 1}
+                        </label>
+                        <select
+                          aria-label={t.employmentStatus}
+                          value={status}
+                          onChange={(event) =>
+                            updateEmploymentStatus(index, event.target.value as EmploymentStatus)
+                          }
+                          className="w-full rounded-xl border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                        >
+                          <option value="funcionario">{t.publicWorker}</option>
+                          <option value="cuenta_ajena_con_paro">{t.salariedWithBenefit}</option>
+                          <option value="cuenta_ajena_sin_paro">{t.salariedNoBenefit}</option>
+                          <option value="autonomo_sin_paro">{t.selfEmployed}</option>
+                        </select>
+                        {status === "cuenta_ajena_con_paro" && (
+                          <div className="mt-2">
+                            <label className="mb-1 block text-xs font-medium text-gray-500">
+                              {t.unemploymentMonths}
+                            </label>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="range"
+                                min={0}
+                                max={24}
+                                step={1}
+                                aria-label={t.unemploymentMonths}
+                                value={unemploymentBenefitMonthsByWorker[index] ?? 12}
+                                onChange={(event) =>
+                                  updateUnemploymentMonths(index, Number(event.target.value) || 0)
+                                }
+                                className="flex-1 accent-cyan-600"
+                              />
+                              <span className="w-12 text-right text-sm font-medium">
+                                {unemploymentBenefitMonthsByWorker[index] ?? 12}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {employmentStatuses.length === 0 && (
+                      <p className="text-xs text-gray-500">{t.incomeCountInfo}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-3 rounded-2xl bg-white p-4 shadow">
+                <h2 className="text-lg font-semibold">{t.expensesTitle}</h2>
+                <EuroInput label={t.housing} value={housingCost} onChange={setHousingCost} />
+                <EuroInput label={t.food} value={foodCost} onChange={setFoodCost} />
+                <details open={allOpen} onToggle={(event) => setAllOpen(event.currentTarget.open)}>
+                  <summary className="cursor-pointer">
+                    {label("Otros gastos mensuales", "Other monthly costs")} ·{" "}
+                    {formatEUR(totalEssentialMonthly - housingCost - foodCost)}
+                  </summary>
+                  <div className="space-y-3 pt-3">
+                    <EuroInput label={t.loans} value={loansCost} onChange={setLoansCost} />
+                    <EuroInput label={t.utilities} value={utilitiesCost} onChange={setUtilitiesCost} />
+                    <EuroInput label={t.transport} value={transportCost} onChange={setTransportCost} />
+                    <EuroInput
+                      label={t.healthEducation}
+                      value={healthEducationCost}
+                      onChange={setHealthEducationCost}
+                    />
+                    <EuroInput
+                      label={t.otherNecessary}
+                      value={otherEssentialCost}
+                      onChange={setOtherEssentialCost}
+                    />
+                  </div>
+                </details>
+                <div className="highlight flex justify-between">
+                  <span>Total</span>
+                  <b>{formatEUR(totalEssentialMonthly)}</b>
+                </div>
               </div>
             </div>
-          </div>
+            <aside className="space-y-4">
+              <div className="result" aria-live="polite">
+                {t.emergencyFundTitle}
+                <strong>{formatEUR(selectedFundTarget)}</strong>
+                {selectedMonths} {t.months} × {formatEUR(totalEssentialMonthly)}
+                <div className="months" aria-hidden="true">
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <i key={i} className={i < selectedMonths ? "covered" : ""} />
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-4 rounded-2xl bg-white p-4 shadow">
+                <h2 className="text-lg font-semibold">{t.targetTitle}</h2>
 
+                <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-cyan-700">
+                    {t.recommendedMonths}
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold text-cyan-700">
+                    {recommendedMonths} {t.months}
+                  </p>
+                  <p className="mt-1 text-xs text-cyan-700">{t.recommendedByProfile}</p>
+                </div>
+
+                <div>
+                  <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
+                    <label className="text-sm font-medium text-gray-700">{t.monthsToCover}</label>
+                    {isMonthsCustomized && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMonthsCustomized(false);
+                          setSelectedMonths(recommendedMonths);
+                        }}
+                        className="rounded-full border border-cyan-600 px-3 py-1 text-xs font-semibold text-cyan-700 hover:bg-cyan-50"
+                      >
+                        {t.useRecommended}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="range"
+                      min={0}
+                      max={24}
+                      step={1}
+                      aria-label={t.monthsToCover}
+                      value={selectedMonths}
+                      onChange={(event) => {
+                        setSelectedMonths(Number(event.target.value));
+                        setIsMonthsCustomized(true);
+                      }}
+                      className="flex-1 accent-cyan-600"
+                    />
+                    <span className="w-14 text-right text-sm font-medium">{selectedMonths}</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
           <div className="rounded-2xl bg-white p-4 shadow">
             <h3 className="text-lg font-semibold text-gray-900">{t.recommendationsTitle}</h3>
             <ul className="mt-3 space-y-2 text-sm text-gray-700">
+              <li className="flex items-start gap-2">
+                <span className="mt-[2px] text-cyan-600">•</span>
+                <span>
+                  <a
+                    className="text-cyan-700 underline"
+                    href="https://www.finanzasparatodos.es/propositos-financieros-para-2026-crear-un-fondo-de-emergencia-e-invertir-a-largo-plazo"
+                  >
+                    Finanzas para Todos
+                  </a>{' '}
+                  {t.benchmark}
+                </span>
+              </li>
               {t.recommendationsList.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <span className="mt-[2px] text-cyan-600">•</span>
@@ -925,9 +945,6 @@ export default function App() {
                 </li>
               ))}
             </ul>
-            <a className="mt-2 inline-block text-sm text-cyan-700 underline" href="https://www.finanzasparatodos.es/propositos-financieros-para-2026-crear-un-fondo-de-emergencia-e-invertir-a-largo-plazo">
-              {lang === 'es' ? 'Referencia de Finanzas para Todos' : 'Finanzas para Todos guidance'}
-            </a>
 
             <div className="keep-light-panel mt-6 rounded-2xl border border-cyan-200 bg-cyan-50 p-5 text-sm text-cyan-900">
               <p className="text-[15px] font-semibold text-cyan-900">{t.referralTitle}</p>
