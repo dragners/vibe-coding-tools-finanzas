@@ -1,0 +1,92 @@
+---
+title: "¿Cuál es el mejor día del mes para invertir? He analizado casi 12 años de aportaciones a mis fondos Vanguard"
+description: "Un gráfico me llevó a programar mi DCA el 26 y el 27. He comparado cuánto habría acumulado en tres fondos Vanguard si hubiese elegido otros días de fin de mes."
+date: 2026-12-20
+cover: ./cover.webp
+coverAlt: "Una pila de monedas junto a un calendario de sobremesa con un día marcado en azul."
+draft: false
+---
+
+En MyInvestor tengo programada la compra del Vanguard Global Small-Cap para el 26 de cada mes. El 27 les toca al Global Stock y al Emerging Markets. ¿Por qué elegí esos dos días?
+
+Por un *post* que encontré hace años. En uno de sus gráficos destacaban las subidas entre el 29 de un mes y el 4 del siguiente. Calculaba que la compra de los fondos tardaría un par de días y quería que mi aportación mensual llegase a tiempo de aprovechar esas subidas.
+
+Al volver a ver aquel gráfico, me pregunté si **habría acumulado más patrimonio eligiendo otros días**.
+
+## Las claves del DCA
+
+Cuando hablo de DCA, por las siglas en inglés de *dollar-cost averaging*, me refiero a invertir una cantidad fija a intervalos regulares. Si aporto 100 € al mes a un fondo y cada participación vale 25 €, compro cuatro. Si al mes siguiente vale 20 €, con los mismos 100 € compro cinco. Después de las dos compras tengo nueve participaciones que me han costado 22,22 € de media.
+
+Hay un detalle que a veces se pierde al explicar el ejemplo. Si la participación sigue a 20 €, mis 200 € valen 180 €. Comprar más participaciones cuando baja el precio no me libra de tener pérdidas latentes.
+
+Para mí, la clave es elegir una cantidad que pueda mantener, diversificar, vigilar las comisiones y automatizar las compras. Cuando la bolsa cae, intento incluso **aumentar puntualmente mi aportación**. He dejado esas compras extra al margen del estudio para comparar siempre el mismo importe.
+
+## ¿Se sigue viendo la subida de fin de mes en el S&P 500?
+
+Al recuperar el [artículo de Slowinver de 2014](https://es.paperblog.com/un-truco-para-invertir-mejor-elige-los-dias-buenos-2495676/), me fijé en que el autor había estudiado acciones del Nasdaq. En [Bogleheads España](https://bogleheads.es/foro/viewtopic.php?t=427) también se debatió la idea de adelantar unos días las aportaciones para aprovechar una posible subida al cambiar de mes.
+
+Para comprobar si el patrón se repetía en el S&P 500, calculé la variación media de cada día del mes, de un cierre al siguiente y sin dividendos. Comparé los años completos de 2003 a 2014 con el periodo de enero de 2015 a noviembre de 2026.
+
+![Variación media diaria del S&P 500 en dos periodos. Se resaltan las sesiones del 29 al 4. El día 18 pasa de una subida media del 0,40 % a una caída del 0,13 %.](./sp500.svg)
+
+El tramo que me interesaba sigue destacando. Desde 2015, las sesiones del 29 al 4 subieron de media un **0,079 % diario**, frente al **0,041 %** del resto. Sin embargo, varios días concretos cambiaron hasta de signo. El 18, por ejemplo, pasó de ser el mejor día del primer periodo a uno de los peores del segundo.
+
+Ahora bien, ¿me interesa comprar el día que más sube la bolsa? Si una participación pasa de 100 a 102 € el día 29 y compro al cierre, pago 102 €. Quien ya la tenía ha ganado un 2 %. Yo acabo de comprarla.
+
+Para probarlo con aportaciones mensuales, elegí siete fechas, del 25 al 31. Empiezo un día antes de mi primera orden habitual. Si el día elegido no existe, uso el último día natural del mes.
+
+Simulé una inversión mensual de 100 dólares que replicase el S&P 500 con dividendos reinvertidos. Mantuve todas las compras de enero de 2015 a noviembre de 2026 y las valoré el 18 de diciembre de 2026. Ganó el 27 con 35.236,65 dólares. El 25 quedó segundo con 35.235,93. **La diferencia fue de 72 centavos en casi doce años.**
+
+En agosto de 2026, [Fuego Financiero publicó otra simulación de aportaciones periódicas](https://fuegofinanciero.com/dia-del-mes-aportacion-periodica/). En su estudio del S&P 500 con dividendos, la rentabilidad anualizada apenas varió una centésima de punto porcentual entre invertir a principios, a mediados o a finales de mes.
+
+## ¿Qué día compro realmente mis fondos?
+
+Ninguno de [los tres Vanguard de la prueba](/notas/por-que-uso-vanguard/) replica el S&P 500. Para comprobar qué habría pasado en mi cartera, descargué los valores liquidativos de las tres clases de acumulación en euros.
+
+¿Y los dos días con los que yo contaba? Las tres fichas indican que la operación se liquida dos días hábiles después (T+2). **El precio de compra puede quedar fijado antes.** Depende de cuándo recibe la orden la gestora.
+
+| Fondo | Mi orden | Corte de Vanguard |
+| --- | ---: | --- |
+| [Global Small-Cap](https://fund-docs.vanguard.com/Global_Small-Cap_Index_Fund_9159_EUR_ES_INT_IRISH.pdf) | 26 | 16:00 del día hábil anterior |
+| [Global Stock](https://fund-docs.vanguard.com/Global_Stock_Index_Fund_9837_EUR_ES_INT_IRISH.pdf) | 27 | 11:00 del mismo día |
+| [Emerging Markets](https://fund-docs.vanguard.com/Emerging_Markets_Stock_Index_Fund_9229_EUR_ES_INT_IRISH.pdf) | 27 | 16:00 del día hábil anterior |
+
+En la simulación supongo que la orden llega a tiempo. Para Global Stock uso el primer valor liquidativo disponible desde el día programado. Para Emergentes y Small-Cap tomo el siguiente.
+
+En octubre de 2024, por ejemplo, el 26 fue sábado y el 27, domingo. Con esas reglas, cualquiera de las dos órdenes habría tomado el precio del lunes 28 en Global Stock y el del martes 29 en los otros dos fondos.
+
+![Meses en que 100 € compraron más participaciones con la orden del 26 o del 27. Ganó el 26 en 60 meses en Global Stock, 45 en Emergentes y 52 en Small-Cap. Hubo 43 empates en cada fondo.](./vanguard.svg)
+
+En **43 de los 143 meses**, elegir el 26 o el 27 habría dado exactamente el mismo precio en los tres fondos. En los otros 100, el 26 ganó más veces en Global Stock y el 27, en Emergentes.
+
+## Cuánto habría acumulado con cada fecha
+
+He repetido la prueba con las mismas siete fechas y **100 € al mes en cada fondo** entre enero de 2015 y noviembre de 2026. En total, 429 compras y 42.900 € aportados.
+
+En cada compra divido 100 € entre el valor liquidativo. Conservo todas las participaciones y multiplico las que he acumulado en cada fondo por su precio del 18 de diciembre de 2026.
+
+Por ejemplo, con la orden del 27 habría acumulado 487,9792 participaciones de Global Stock. Con la del 26, 488,2667. A 64,7991 € por participación, adelantar la orden un día habría supuesto 18,63 € más. En Emergentes, hacer el mismo cambio me habría costado 26,11 €. Como Small-Cap ya lo compro el 26, el resultado de juntar las tres órdenes ese día habría sido de 7,48 € menos.
+
+![Saldo final de los tres Vanguard con 100 € mensuales por fondo. Mi calendario suma 81.687,90 €. El 25 suma 81.747,57 €, el 26 suma 81.680,42 € y el 27 suma 81.678,22 €.](./calendario.svg)
+
+Entre las siete fechas, **el 25 fue el mejor día para comprar los tres fondos juntos**. Habría terminado con 81.747,57 € frente a los 81.687,90 € de mi calendario habitual. Son 59,67 € más en casi doce años, un 0,073 % del saldo final.
+
+## ¿Cambio el 26 y el 27?
+
+Para ver si el 25 ganaba de forma consistente, dividí el histórico en dos. Entre 2015 y 2020, el mejor día para comprar los tres fondos juntos fue el 27. Desde enero de 2021 hasta noviembre de 2026 fue el 25. Y si amplío la comparación un solo día hacia atrás, el 24 supera al 25 en el periodo completo.
+
+Como tengo las tres órdenes programadas por separado, **¿me habría compensado cambiar solo una?** Para cada fondo he buscado el mejor día entre el 25 y el 31. La última columna muestra cuánto más habría acumulado en 143 meses cambiando únicamente esa orden.
+
+| Fondo | Mi día | Mejor día | Mejora |
+| --- | ---: | ---: | ---: |
+| Global Stock | 27 | 25 | +44,73 € |
+| Small-Cap | 26 | 25 | +18,52 € |
+| Emergentes | 27 | 27 | 0,00 € |
+
+Solo en **Global Stock** habría salido ganando al adelantar la compra al 25 en los dos periodos. Con los datos disponibles a finales de 2020, habría elegido el 25. De haber aplicado ese cambio desde enero de 2021, habría terminado el estudio con 15,94 € más que si hubiese mantenido el 27, aunque en ese segundo tramo ganó el 26.
+
+En **Small-Cap** y **Emergentes**, mis fechas actuales ganaron en el primer periodo y el 25 ganó en el segundo. Al sumar todas las compras, adelantar Emergentes al 25 me habría dejado 3,59 € menos.
+
+Si me planteara adelantar una sola orden, sería la de Global Stock. Con aportaciones de 100 € al mes, pasar del 27 al 25 me habría dejado 44,73 € más en casi doce años. Que el 25 haya dado mejor resultado que el 27 en ambos periodos no garantiza que vuelva a hacerlo.
+
+Mi conclusión es que, para estos tres fondos, **elegir un día u otro a final de mes ha influido poco en el resultado de mi DCA**.
