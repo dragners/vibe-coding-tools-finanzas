@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="760" viewBox="0 0 720 760" role="img" aria-labelledby="tit des">
+<title id="tit">5-year correlations</title>
+<desc id="des">July 2020 – June 2025. Monthly returns in euros. Equities and gold −0.18. Equities and bitcoin 0.49. Equities and cash 0.04. Equities and bonds 0.08. Gold and bitcoin −0.02. Gold and cash −0.01. Gold and bonds 0.01. Bitcoin and cash −0.04. Bitcoin and bonds −0.03. Cash and bonds 0.98.</desc>
+<defs><linearGradient id="escala"><stop offset="0.0" stop-color="#9b390b"/><stop offset="0.125" stop-color="#ca6426"/><stop offset="0.25" stop-color="#f49a53"/><stop offset="0.375" stop-color="#ffd49c"/><stop offset="0.5" stop-color="#fdfefe"/><stop offset="0.625" stop-color="#a7d7fa"/><stop offset="0.75" stop-color="#4b99d5"/><stop offset="0.875" stop-color="#195aa3"/><stop offset="1.0" stop-color="#0e3c73"/></linearGradient></defs>
+<rect x="0" y="0" width="720" height="760" rx="14" fill="#f1f7ff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="26" y="48" text-anchor="start" font-size="35" fill="#102e4c" font-weight="700">5-year correlations</text>
+<text x="26" y="86" text-anchor="start" font-size="25" fill="#43607a" font-weight="500">July 2020 – June 2025</text>
+<text x="692" y="46" text-anchor="end" font-size="22" fill="#43607a" font-weight="600">IUSU bonds</text>
+<text x="187" y="149" text-anchor="middle" font-size="24" fill="#102e4c" font-weight="700">Equities</text>
+<text x="300" y="149" text-anchor="middle" font-size="24" fill="#102e4c" font-weight="700">Gold</text>
+<text x="413" y="149" text-anchor="middle" font-size="24" fill="#102e4c" font-weight="700">Bitcoin</text>
+<text x="526" y="149" text-anchor="middle" font-size="24" fill="#102e4c" font-weight="700">Cash</text>
+<text x="639" y="149" text-anchor="middle" font-size="24" fill="#102e4c" font-weight="700">Bonds</text>
+<text x="119" y="218" text-anchor="end" font-size="25" fill="#102e4c" font-weight="700">Equities</text>
+<g>
+<rect x="133" y="168" width="108" height="83" rx="7" fill="#0e3c73"/>
+<text x="187" y="220" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">1.00</text>
+<rect x="246" y="168" width="108" height="83" rx="7" fill="#fee0b7"/>
+<text x="300" y="220" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.18</text>
+<rect x="359" y="168" width="108" height="83" rx="7" fill="#4f9bd6"/>
+<text x="413" y="220" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.49</text>
+<rect x="472" y="168" width="108" height="83" rx="7" fill="#f1f8fd" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="526" y="220" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.04</text>
+<rect x="585" y="168" width="108" height="83" rx="7" fill="#e2f2fd" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="639" y="220" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.08</text>
+</g>
+<text x="119" y="306" text-anchor="end" font-size="25" fill="#102e4c" font-weight="700">Gold</text>
+<g>
+<rect x="133" y="256" width="108" height="83" rx="7" fill="#fee0b7"/>
+<text x="187" y="308" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.18</text>
+<rect x="246" y="256" width="108" height="83" rx="7" fill="#0e3c73"/>
+<text x="300" y="308" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">1.00</text>
+<rect x="359" y="256" width="108" height="83" rx="7" fill="#fdfbf7" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="413" y="308" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.02</text>
+<rect x="472" y="256" width="108" height="83" rx="7" fill="#fdfdfb" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="526" y="308" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.01</text>
+<rect x="585" y="256" width="108" height="83" rx="7" fill="#f8fcfe" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="639" y="308" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.01</text>
+</g>
+<text x="119" y="394" text-anchor="end" font-size="25" fill="#102e4c" font-weight="700">Bitcoin</text>
+<g>
+<rect x="133" y="344" width="108" height="83" rx="7" fill="#4f9bd6"/>
+<text x="187" y="396" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.49</text>
+<rect x="246" y="344" width="108" height="83" rx="7" fill="#fdfbf7" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="300" y="396" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.02</text>
+<rect x="359" y="344" width="108" height="83" rx="7" fill="#0e3c73"/>
+<text x="413" y="396" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">1.00</text>
+<rect x="472" y="344" width="108" height="83" rx="7" fill="#fdf7ed" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="526" y="396" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.04</text>
+<rect x="585" y="344" width="108" height="83" rx="7" fill="#fdfaf4" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="639" y="396" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.03</text>
+</g>
+<text x="119" y="482" text-anchor="end" font-size="25" fill="#102e4c" font-weight="700">Cash</text>
+<g>
+<rect x="133" y="432" width="108" height="83" rx="7" fill="#f1f8fd" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="187" y="484" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.04</text>
+<rect x="246" y="432" width="108" height="83" rx="7" fill="#fdfdfb" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="300" y="484" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.01</text>
+<rect x="359" y="432" width="108" height="83" rx="7" fill="#fdf7ed" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="413" y="484" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.04</text>
+<rect x="472" y="432" width="108" height="83" rx="7" fill="#0e3c73"/>
+<text x="526" y="484" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">1.00</text>
+<rect x="585" y="432" width="108" height="83" rx="7" fill="#0f3f78"/>
+<text x="639" y="484" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">0.98</text>
+</g>
+<text x="119" y="570" text-anchor="end" font-size="25" fill="#102e4c" font-weight="700">Bonds</text>
+<g>
+<rect x="133" y="520" width="108" height="83" rx="7" fill="#e2f2fd" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="187" y="572" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.08</text>
+<rect x="246" y="520" width="108" height="83" rx="7" fill="#f8fcfe" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="300" y="572" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">0.01</text>
+<rect x="359" y="520" width="108" height="83" rx="7" fill="#fdfaf4" stroke="#d3e2ef" stroke-width="1.5"/>
+<text x="413" y="572" text-anchor="middle" font-size="30" fill="#102e4c" font-weight="700">−0.03</text>
+<rect x="472" y="520" width="108" height="83" rx="7" fill="#0f3f78"/>
+<text x="526" y="572" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">0.98</text>
+<rect x="585" y="520" width="108" height="83" rx="7" fill="#0e3c73"/>
+<text x="639" y="572" text-anchor="middle" font-size="30" fill="#fff" font-weight="700">1.00</text>
+</g>
+<rect x="31" y="640" width="658" height="14" rx="7" fill="url(#escala)"/>
+<text x="28" y="685" text-anchor="start" font-size="24" fill="#43607a" font-weight="600">−1</text>
+<text x="360" y="685" text-anchor="middle" font-size="24" fill="#43607a" font-weight="600">0</text>
+<text x="692" y="685" text-anchor="end" font-size="24" fill="#43607a" font-weight="600">+1</text>
+<path d="M28 703H692" fill="none" stroke="#ccdeec" stroke-width="1.5"/>
+<text x="26" y="738" text-anchor="start" font-size="21" fill="#43607a" font-weight="500">Monthly returns in euros</text>
+<text x="692" y="738" text-anchor="end" font-size="21" fill="#43607a" font-weight="500">Lazy Portfolio ETF</text>
+</g></svg>
