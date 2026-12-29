@@ -1,0 +1,203 @@
+---
+title: "Portfolio theory and my portfolio review for 2027"
+description: "How I’ve adapted my favourite portfolios to the way I invest and what’s changed since I last calculated the correlations and the Sharpe ratio."
+date: 2026-12-30
+cover: ./cover.webp
+coverAlt: "A blue sphere surrounded by a ring of four segments, with a small gold satellite in orbit."
+draft: false
+---
+
+import './correlaciones.css'
+
+If I split my money equally between two funds with expected annual returns of 8% and 4%, my portfolio’s expected annual return is 6%.
+
+Now suppose both funds have annual volatility of 15%. What’s the volatility of my portfolio?
+
+I can’t tell from those figures alone. I also need to know **how the two funds move in relation to each other**.
+
+## Portfolio theory, diversification and correlation
+
+Volatility measures how far returns tend to stray from their average. If the two funds’ returns move away from their respective averages in lockstep and by the same amount, my portfolio’s volatility will still be 15%.
+
+If the correlation between the funds is zero, volatility falls to **10.61%** and I still expect a 6% return. In this example, the two funds have equal weights and the same volatility, so all I have to do is divide 15% by the square root of two.
+
+That’s the beauty of diversification. A fund can be just as volatile as the one I already own and still help smooth out the ups and downs of my portfolio.
+
+Why do those ups and downs bother me if I’m investing for the long term? Because it’s one thing to say I’ll hold an investment for thirty years and quite another to spend ten of them waiting for it to get back to its previous peak.
+
+**Correlation** ranges from −1 to 1. Close to 1, the returns on the two assets tend to move in the same direction. Close to −1, they tend to move in opposite directions. When two assets are uncorrelated, there’s virtually no linear relationship between their returns. They can still fall at the same time.
+
+If I already own a fund that tracks the [MSCI ACWI](https://www.msci.com/documents/10199/255599/msci-acwi.pdf) and add one that tracks the S&P 500, I’ll be giving more weight to many of the US companies I already own. If diversification was my aim, I’ve achieved very little.
+
+## Three well-known ways to build a diversified portfolio
+
+### John Bogle’s index fund portfolio
+
+What I like about Bogle’s philosophy is its simplicity. You invest part of your money in equities and the rest in bonds. The classic 60/40 portfolio associated with Bogle holds 60% in equities and 40% in bonds.
+
+I use a portfolio with 80% in developed market equities and 20% in global bonds hedged to the euro as my benchmark. Ultimately, you adjust those percentages to suit your appetite for risk (or, more precisely, how much volatility you’re willing to live with, but let’s leave that for another day).
+
+There are several variations. One of the best known uses four funds. You keep the same allocation to bonds and split **the equity portion** across three funds. For example, you could put 80% of that portion in developed market equities, 10% in emerging markets and 10% in small caps. That brings in companies the first fund leaves out.
+
+For my money, nobody makes it easier to invest this way than Indexa Capital.
+
+### Ray Dalio’s All Weather portfolio
+
+Once I’ve decided how much to put in equities and how much in bonds, other questions come to mind. What would happen to my portfolio if inflation were much higher than the market expects? What if the economy grew more slowly than expected?
+
+Those are two of the questions behind [Bridgewater’s All Weather strategy](https://www.bridgewater.com/resources/all-weather-story.pdf). What particularly interests me about Dalio’s approach is how he spreads risk across assets. Even if I put half my money in equities and half in bonds, equities can account for almost all the ups and downs of my portfolio. I also like the way he combines bonds of different durations and includes gold and other commodities.
+
+For my backtests, I used a [simplified version of All Weather](https://www.lazyportfolioetf.com/allocation/ray-dalio-all-weather-tocurrency-eur/). It holds 30% in US equities, 40% in long-term US Treasuries, 15% in intermediate-term US Treasuries, 7.5% in gold and 7.5% in a diversified basket of commodities.
+
+### Harry Browne’s Permanent Portfolio
+
+I’m a big fan of Harry Browne. His book [*Fail-Safe Investing*](https://openroadmedia.com/ebook/fail-safe-investing/9780312268329) is an absolute gem.
+
+The [Permanent Portfolio](https://www.carterapermanente.es/que-es-la-cartera-permanente/) splits your money into four equal parts. Each is designed for a different economic environment. For the bond allocation, Browne chooses long-term government bonds.
+
+| Asset | Weight | Environment |
+| :--- | ---: | :--- |
+| Equities | 25% | Prosperity |
+| Gold | 25% | Inflation |
+| Long-term bonds | 25% | Deflation |
+| Cash | 25% | Recession |
+
+What I like most is that even if gold goes nowhere for years or bonds have a rough patch, I know why I own each asset. I don’t have to guess which of those four scenarios is coming next, either.
+
+## What I’ve taken from each of the three portfolios
+
+**My portfolio combines the things I like most about all three.** From Bogle, I’ve taken the simplicity of investing in global equities through index funds. Dalio got me thinking about how much risk each asset contributes and about bond duration. From Browne, I’ve taken the emphasis he places on gold and cash.
+
+I give equities more weight than Browne does in the Permanent Portfolio. I group gold with cryptocurrencies and cash with bonds.
+
+- For every €100, I invest **€45 in equities** through [index funds](/notas/en/por-que-uso-vanguard/).
+- I put **€32.50 into gold and cryptocurrencies**, with €12.50 going to gold and €20 to cryptocurrencies.
+- I split **the remaining €22.50** between €15 in cash and €7.50 in bonds.
+
+![Equities account for 45% of my portfolio, gold and cryptocurrencies for 32.5%, and cash and bonds for 22.5%. The core makes up 80% and the satellite 20%.](./mi-cartera-en.svg)
+
+My portfolio also follows a [*core-satellite* strategy](https://www.vanguard.com.au/content/dam/intl/australia/shared/documents/resources/Vanguard-A_guide_to_core-satellite_portfolio_construction.pdf). The **core** is the diversified part I want to hold for decades. It accounts for 80% of my portfolio, spread across equities, gold, cash and bonds.
+
+**The 20% I hold in cryptocurrencies is my satellite investment.** I know that market very well and it’s where I’m most willing to speculate. In practice, I invest in several cryptocurrencies. In my backtests, I use bitcoin to represent the entire 20%.
+
+## Thirty years with one euro and no further contributions
+
+If I’d invested the equivalent of one euro in October 1994, how much would I have had in September 2024? As well as looking at the end result after thirty years, I wanted to know how long it would have taken to regain the previous peak after the worst fall.
+
+I tested two index fund portfolios. The [80/20](https://www.lazyportfolioetf.com/allocation/world-developed-80-20-tocurrency-eur-bondhedged/) invests 80% in developed market equities and 20% in bonds. The [60/40](https://www.lazyportfolioetf.com/allocation/world-developed-60-40-tocurrency-eur-bondhedged/) cuts the equity allocation to 60% and raises the bond allocation to 40%. I compared them with [Browne’s Permanent Portfolio](https://www.lazyportfolioetf.com/allocation/harry-browne-permanent-tocurrency-eur-hedged/) and [Dalio’s All Weather portfolio](https://www.lazyportfolioetf.com/allocation/ray-dalio-all-weather-tocurrency-eur/).
+
+![October 1994 to September 2024. The 80/20 portfolio took 149 months to regain its peak, the 60/40 took 76, the Permanent Portfolio took 32 and All Weather took 59.](./recuperacion-en.svg)
+
+I’d have ended up with €8.38 in the 80/20 and €6.57 in the 60/40. The 80/20 earned an extra 0.86 percentage points a year, but it took **twelve years and five months** to regain its peak. The 60/40 took six years and four months.
+
+All Weather finished at €10.35 and the Permanent Portfolio at €5.78. Both had maximum drawdowns of around 18%. Browne’s portfolio took 27 months less than Dalio’s to recover.
+
+The chart shows the results I saved in 2024. The linked pages update over time. Currency hedging also affects the comparison. In the two index fund portfolios, I hedged the bonds to the euro. I hedged the entire Permanent Portfolio and left All Weather unhedged.
+
+Over those thirty years, All Weather earned more than the 80/20 and regained its peak **seven and a half years sooner**. That gave me an idea of what I might achieve by combining assets with low correlations in my own portfolio.
+
+## How closely do my assets move together?
+
+Grouping gold and cryptocurrencies together made me wonder how closely the returns on gold, bitcoin and the rest of my assets actually track one another.
+
+I’ve reviewed my portfolio several times over the years. **My last review before writing this article was in June 2025.** That’s why I’ve used it as my starting point.
+
+I took the monthly returns of the five assets in euros and calculated their correlations from July 2020 to June 2025. I then repeated the calculation for the three, five and ten years ending in November 2026.
+
+<div class="matrices-correlacion" role="group" aria-label="Asset correlations by period">
+  <input type="radio" name="correlacion" id="junio-2025-5" />
+  <label for="junio-2025-5">5 years <span>Jun 2025</span></label>
+  <div>
+
+![Five-year correlations to June 2025. Gold and bitcoin −0.02. Equities and bitcoin 0.49. Cash and bonds 0.98.](./correlaciones-2025-en.svg)
+
+  </div>
+  <input type="radio" name="correlacion" id="noviembre-2026-3" />
+  <label for="noviembre-2026-3">3 years <span>Nov 2026</span></label>
+  <div>
+
+![Three-year correlations to November 2026. Gold and bitcoin 0.10. Equities and bitcoin 0.42. Cash and bonds 0.80.](./correlaciones-3a-en.svg)
+
+  </div>
+  <input type="radio" name="correlacion" id="noviembre-2026-5" checked />
+  <label for="noviembre-2026-5">5 years <span>Nov 2026</span></label>
+  <div>
+
+![Five-year correlations to November 2026. Gold and bitcoin 0.18. Equities and bitcoin 0.44. Cash and bonds 0.75.](./correlaciones-en.svg)
+
+  </div>
+  <input type="radio" name="correlacion" id="noviembre-2026-10" />
+  <label for="noviembre-2026-10">10 years <span>Nov 2026</span></label>
+  <div>
+
+![Ten-year correlations to November 2026. Gold and bitcoin 0.04. Equities and bitcoin 0.30. Cash and bonds 0.81.](./correlaciones-10a-en.svg)
+
+  </div>
+</div>
+
+In June 2025, **the five-year correlation between gold and bitcoin was almost zero** (−0.02). By November 2026, it stood at 0.18. In both periods, bitcoin moved more closely in line with equities than with gold.
+
+The five-year correlation between cash and bonds caught my eye even more. It went from **0.98 to 0.75**. In both tests, I paired a [US dollar money market fund](https://etf.dws.com/en-gb/AssetDownload/Index/ea9c7205-7adf-412f-9696-188400c54504/Factsheet.pdf/) with US Treasuries. When I measure their returns in euros, movements in the dollar affect both. I also changed the maturity of the bonds between tests.
+
+The matrix helps me understand how the five assets move in relation to one another. When I look at the portfolio as a whole, I ask myself a different question. **Is the return I’m getting worth all the ups and downs I have to live through?**
+
+## The Sharpe ratio in my June 2025 review
+
+One of the first figures I look at to answer that question is the **Sharpe ratio**. It tells me how much extra return my portfolio has earned over a low-risk investment for each unit of volatility I’ve taken on.
+
+Here are the figures I saved when I reviewed my portfolio on **30 June 2025**. Returns and volatility are annualised.
+
+| Jun 2025 | 3 years | 5 years | 10 years |
+| :--- | ---: | ---: | ---: |
+| Return (%) | 25.05 | 26.31 | 34.42 |
+| Volatility (%) | 15.14 | 19.56 | 24.77 |
+| **Sharpe** | **1.36** | **1.21** | **1.32** |
+
+At the time, I thought the **Sharpe ratio looked very good across all three periods**. For this review, I was particularly interested in what had happened to that ten-year figure of 1.32.
+
+I’ve kept the figures from my original screenshot. When I [rerun the backtest with the same assets and dates](https://www.lazyportfolioetf.com/portfolio-backtest-and-simulation/?sm=eNpVkE0LgkAURf9KvLYlzleGuzQld2UOtCoGaRWJoAQR%2FffenZHA3Zl7Zu483odcTikVtqYVPUvGWDC9QWKbgIcaHDO11f9qJxgz1z7G%2BzAulrjXyVkkEalZpBDpWaQ5cug6HnaWuRc3nISMDAwqK3u20b6AlF4mwaH7mjX5OkzUKy8lBnX45FKWxfROh1L%2FzITK06SMVxrqRaniJTRYwgZLaHyfNPT9AeP9RTk%3D), the results don’t match exactly. For example, I now get a five-year Sharpe ratio of 1.29 compared with the 1.21 I recorded at the time.
+
+## Reviewing my portfolio for 2027
+
+I’ve extended the backtest to **30 November 2026**, the end of the last full month at the time of writing. I’ve kept the same target weights, reinvested dividends and rebalanced at the start of each January. Returns and volatility are annualised.
+
+For the 7.5% allocation to bonds, I used US Treasuries with maturities of one to three years (IUSU) in 2025. In [the backtest for this review](https://www.lazyportfolioetf.com/portfolio-backtest-and-simulation/?sm=eNpVkEsLgkAUhf9K3LYlzsMMd2kOCS3KB7gyBmkViaAEEf337hklcPfN%2Be6cucyHbEIRpVVOG3oaRl8wvUFiH4KHHOwztdl%2FtBOMsW0f430YV2vMdXIRSURqESlEehFpjiy6LqdDxdyLG05CegEMKos6P3vHFFI6GU4O3U1cJttpo145KbGoxSO1Mel8T0%2Bl7lrAlFXFdVaBUxrqRZHiTygx6j6hdH1yR98f5WtFOQ%3D%3D), I used Treasuries with maturities of three to seven years (SXRL). I estimated the returns on the latter in euros using the ECB’s month-end exchange rates.
+
+| Nov 2026 | 3 years | 5 years | 10 years |
+| :--- | ---: | ---: | ---: |
+| Return (%) | 18.14 | 11.68 | 31.80 |
+| Volatility (%) | 14.64 | 14.92 | 24.54 |
+| **Sharpe** | **1.05** | **0.63** | **1.26** |
+
+Compared with the figures I saved in 2025, the three-year Sharpe ratio has fallen from 1.36 to 1.05. The biggest drop was over five years, from **1.21 to 0.63**.
+
+The two reviews are 17 months apart. That replaces almost half the 36 months in the three-year calculation. The five-year periods share 43 of their 60 months. Over ten years, **the two backtests still have 103 of their 120 months in common**. That helps explain why the ten-year results are so similar.
+
+### How does my portfolio compare with the others?
+
+To put that 0.63 in context, I calculated the Sharpe ratios of all four portfolios in euros as at **30 November 2026**, using the same money market ETF (XEON) as the benchmark for each. The three portfolios from Lazy Portfolio ETF use the same currency hedges as in the thirty-year test.
+
+| Portfolio | 3 years | 5 years | 10 years |
+| :--- | ---: | ---: | ---: |
+| My portfolio | 1.05 | **0.63** | **1.26** |
+| [80/20](https://www.lazyportfolioetf.com/allocation/world-developed-80-20-tocurrency-eur-bondhedged/) | **1.18** | 0.54 | 0.81 |
+| [All Weather](https://www.lazyportfolioetf.com/allocation/ray-dalio-all-weather-tocurrency-eur/) | 0.81 | 0.08 | 0.65 |
+| [Permanent](https://www.lazyportfolioetf.com/allocation/harry-browne-permanent-tocurrency-eur-hedged/) | 0.88 | 0.15 | 0.57 |
+
+Over three years, the 80/20 had a higher Sharpe ratio than my portfolio despite earning less. It returned 14.02% a year compared with my 18.14%, but its volatility was 9.53% compared with mine at 14.64%. Over five and ten years, my portfolio had the highest Sharpe ratio of the four.
+
+## Why I give more weight to the ten-year Sharpe ratio
+
+When I think about my portfolio for 2027, I ask myself whether I’ll still feel comfortable with it in 2037 or 2047. **I invest for the long term, so the ten-year Sharpe ratio matters most to me.**
+
+The past few months have been tough for those of us who invest in cryptocurrencies. Between the two reviews, [bitcoin fell 39.82% in euro terms](https://www.lazyportfolioetf.com/portfolio-backtest-and-simulation/?sm=eNpVz0ELwjAMhuG%2FIvGq0Catwo4bCl5HvSpleBJF2BgM8b%2Bbrysbvb08lKT5UmyootO1pR29zprmqDWh2LDX7ltta7S6y%2FL0bTXr2D2HRz9sthbEBTFIChKQK8gpRcy61aHZz7M%2F9m7TSuyMmArkhIkkk6zkMrmVfCa%2F0EiV6JUBw%2FHjKcxXHuj3B4%2FTPPA%3D). If the dollar hadn’t strengthened against the euro, the fall would have been closer to 44%.
+
+As luck would have it, I sold some of my crypto holdings in 2025 and was able to buy them back at lower prices in 2026. Those trades don’t feature in the backtest, where bitcoin stands in for my entire satellite allocation.
+
+I’m pleased that, despite that fall, the simulated portfolio’s ten-year Sharpe ratio is still so close to the figure I recorded in June 2025. It’s gone from **1.32 to 1.26**. I still look at the three- and five-year figures because they give me a much clearer picture of how the portfolio has weathered this rough patch.
+
+There’s a difference between seeing thirty years of history on a chart and living through them day by day. I know now that in that backtest every euro invested in the 80/20 portfolio grew to €8.38. I also know it took twelve years and five months to regain its peak. If I’d been invested back then, **what would I have done after eight years of waiting, with no idea I still had more than four years to go?**
+
+**I built this portfolio for myself.** Someone else might be happier with an index fund portfolio similar to the 80/20, managed by Indexa Capital and tailored to their risk profile. Or they might prefer Browne’s Permanent Portfolio just as he designed it, or Dalio’s All Weather.
+
+You have to like your own portfolio and, above all, be able to sleep at night. For me, that’s what makes it possible to stick with it for decades.

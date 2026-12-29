@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="732" viewBox="0 0 720 732" role="img" aria-labelledby="tit des">
+<title id="tit">Así reparto mi cartera</title>
+<desc id="des">El 45 % va a bolsa. El 32,5 % combina oro y criptomonedas, y el 22,5 % restante, liquidez y bonos. El núcleo reúne el 80 % y la inversión satélite en criptomonedas, el 20 %.</desc>
+<rect x="0" y="0" width="720.0" height="732" rx="14" fill="#f1f7ff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="28" y="48" text-anchor="start" font-size="32" fill="#102e4c" font-weight="700">Así reparto mi cartera</text>
+<text x="28" y="84" text-anchor="start" font-size="23" fill="#43607a" font-weight="500">Dos formas de agrupar mis inversiones</text>
+<text x="28" y="153" text-anchor="start" font-size="26" fill="#102e4c" font-weight="700">Por grupos de activos</text>
+<rect x="28" y="176" width="297.2" height="42" rx="3" fill="#1463c7"/>
+<rect x="326.8" y="176" width="81.4" height="42" rx="3" fill="#946200"/>
+<rect x="409.8" y="176" width="131.2" height="42" rx="3" fill="#ae4a08"/>
+<rect x="542.6" y="176" width="98.0" height="42" rx="3" fill="#00766c"/>
+<rect x="642.2" y="176" width="48.2" height="42" rx="3" fill="#25768f"/>
+<line x1="29" y1="231" x2="324" y2="231" stroke="#102e4c" stroke-width="2" />
+<text x="178" y="270" text-anchor="middle" font-size="27" fill="#102e4c" font-weight="700">45 %</text>
+<text x="178" y="304" text-anchor="middle" font-size="22" fill="#102e4c" font-weight="500">Bolsa</text>
+<line x1="328" y1="231" x2="540" y2="231" stroke="#102e4c" stroke-width="2" />
+<text x="435" y="270" text-anchor="middle" font-size="27" fill="#102e4c" font-weight="700">32,5 %</text>
+<text x="435" y="304" text-anchor="middle" font-size="22" fill="#102e4c" font-weight="500">Oro y</text>
+<text x="435" y="330" text-anchor="middle" font-size="22" fill="#102e4c" font-weight="500">criptomonedas</text>
+<line x1="544" y1="231" x2="689" y2="231" stroke="#102e4c" stroke-width="2" />
+<text x="618" y="270" text-anchor="middle" font-size="27" fill="#102e4c" font-weight="700">22,5 %</text>
+<text x="618" y="304" text-anchor="middle" font-size="22" fill="#102e4c" font-weight="500">Liquidez y</text>
+<text x="618" y="330" text-anchor="middle" font-size="22" fill="#102e4c" font-weight="500">bonos</text>
+<text x="28" y="386" text-anchor="start" font-size="26" fill="#102e4c" font-weight="700">Por el papel de cada inversión</text>
+<rect x="28" y="409" width="297.2" height="42" rx="3" fill="#1463c7"/>
+<rect x="326.8" y="409" width="81.4" height="42" rx="3" fill="#946200"/>
+<rect x="409.8" y="409" width="98.0" height="42" rx="3" fill="#00766c"/>
+<rect x="509.4" y="409" width="48.2" height="42" rx="3" fill="#25768f"/>
+<rect x="559.2" y="409" width="131.2" height="42" rx="3" fill="#ae4a08"/>
+<line x1="29" y1="464" x2="558" y2="464" stroke="#102e4c" stroke-width="2" />
+<line x1="561" y1="464" x2="691" y2="464" stroke="#a54b04" stroke-width="2" />
+<text x="294" y="503" text-anchor="middle" font-size="27" fill="#102e4c" font-weight="700">80 %</text>
+<text x="625" y="503" text-anchor="middle" font-size="27" fill="#a54b04" font-weight="700">20 %</text>
+<text x="294" y="537" text-anchor="middle" font-size="22" fill="#102e4c" font-weight="600">Núcleo</text>
+<text x="625" y="537" text-anchor="middle" font-size="22" fill="#a54b04" font-weight="600">Satélite</text>
+<circle cx="36" cy="596" r="8" fill="#1463c7"/>
+<text x="54" y="603" text-anchor="start" font-size="23" fill="#102e4c" font-weight="500">Bolsa 45 %</text>
+<circle cx="236" cy="596" r="8" fill="#946200"/>
+<text x="254" y="603" text-anchor="start" font-size="23" fill="#102e4c" font-weight="500">Oro 12,5 %</text>
+<circle cx="442" cy="596" r="8" fill="#ae4a08"/>
+<text x="460" y="603" text-anchor="start" font-size="23" fill="#102e4c" font-weight="500">Criptomonedas 20 %</text>
+<circle cx="36" cy="635" r="8" fill="#00766c"/>
+<text x="54" y="642" text-anchor="start" font-size="23" fill="#102e4c" font-weight="500">Liquidez 15 %</text>
+<circle cx="236" cy="635" r="8" fill="#25768f"/>
+<text x="254" y="642" text-anchor="start" font-size="23" fill="#102e4c" font-weight="500">Bonos 7,5 %</text>
+<line x1="28" y1="680" x2="692" y2="680" stroke="#d5e2ef" stroke-width="1.5" />
+<text x="28" y="709" text-anchor="start" font-size="20" fill="#43607a" font-weight="500">Pesos objetivo de mi cartera · Revisión para 2027</text>
+</g>
+</svg>
