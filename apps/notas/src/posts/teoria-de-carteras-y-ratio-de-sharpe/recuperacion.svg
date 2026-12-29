@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520" role="img" aria-labelledby="tit des">
+<title id="tit">¿Cuánto tardaron en recuperar el máximo?</title>
+<desc id="des">La 80/20 tardó 149 meses en recuperar su máximo y la 60/40, 76. La permanente tardó 32 meses y la All Weather, 59.</desc>
+<rect x="0" y="0" width="720.0" height="520" rx="14" fill="#f1f7ff"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="28" y="48" text-anchor="start" font-size="32" fill="#102e4c" font-weight="700">¿Cuánto tardaron en recuperar el máximo?</text>
+<text x="28" y="84" text-anchor="start" font-size="23" fill="#43607a" font-weight="500">Octubre de 1994 a septiembre de 2024 · En euros</text>
+<text x="28" y="145" text-anchor="start" font-size="22" fill="#43607a" font-weight="700">Cartera</text>
+<text x="288" y="145" text-anchor="end" font-size="22" fill="#43607a" font-weight="700">Rent. anual</text>
+<text x="429" y="145" text-anchor="end" font-size="22" fill="#43607a" font-weight="700">Caída máx.</text>
+<text x="466" y="145" text-anchor="start" font-size="22" fill="#43607a" font-weight="700">Meses hasta volver</text>
+<line x1="28" y1="165" x2="692" y2="165" stroke="#d5e2ef" stroke-width="1.5" />
+<text x="28" y="204" text-anchor="start" font-size="24" fill="#102e4c" font-weight="700">80/20</text>
+<text x="287" y="204" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">7,34 %</text>
+<text x="428" y="204" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">−43,15 %</text>
+<rect x="467" y="188" width="166.9" height="16" rx="4" fill="#1463c7"/>
+<text x="645" y="205" text-anchor="start" font-size="23" fill="#102e4c" font-weight="700">149</text>
+<line x1="28" y1="240" x2="692" y2="240" stroke="#d5e2ef" stroke-width="1.5" />
+<text x="28" y="279" text-anchor="start" font-size="24" fill="#102e4c" font-weight="700">60/40</text>
+<text x="287" y="279" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">6,48 %</text>
+<text x="428" y="279" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">−30,67 %</text>
+<rect x="467" y="263" width="85.1" height="16" rx="4" fill="#1463c7"/>
+<text x="563" y="280" text-anchor="start" font-size="23" fill="#102e4c" font-weight="700">76</text>
+<line x1="28" y1="315" x2="692" y2="315" stroke="#d5e2ef" stroke-width="1.5" />
+<text x="28" y="354" text-anchor="start" font-size="24" fill="#102e4c" font-weight="700">Permanente</text>
+<text x="287" y="354" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">6,02 %</text>
+<text x="428" y="354" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">−17,37 %</text>
+<rect x="467" y="338" width="35.8" height="16" rx="4" fill="#00766c"/>
+<text x="514" y="355" text-anchor="start" font-size="23" fill="#102e4c" font-weight="700">32</text>
+<line x1="28" y1="390" x2="692" y2="390" stroke="#d5e2ef" stroke-width="1.5" />
+<text x="28" y="429" text-anchor="start" font-size="24" fill="#102e4c" font-weight="700">All Weather</text>
+<text x="287" y="429" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">8,10 %</text>
+<text x="428" y="429" text-anchor="end" font-size="24" fill="#102e4c" font-weight="500">−18,09 %</text>
+<rect x="467" y="413" width="66.1" height="16" rx="4" fill="#00766c"/>
+<text x="544" y="430" text-anchor="start" font-size="23" fill="#102e4c" font-weight="700">59</text>
+<line x1="28" y1="469" x2="692" y2="469" stroke="#d5e2ef" stroke-width="1.5" />
+<text x="28" y="498" text-anchor="start" font-size="20" fill="#43607a" font-weight="500">Fuente · Mis simulaciones de 2024 con Lazy Portfolio ETF</text>
+</g>
+</svg>
