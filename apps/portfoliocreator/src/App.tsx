@@ -1,3 +1,4 @@
+import { Footer } from "../../shared/Footer";
 import React, { useEffect, useId, useMemo, useState } from "react";
 import {
   ResponsiveContainer,
@@ -276,7 +277,6 @@ const TEXTS = {
     copied: "ISIN copiado",
     fixedIncomeInfo:
       "Fondo de renta fija global, Euro cubierto (elimina el riesgo divisa), contiene un 33% de bonos corporativos lo que diversifica mas los activos pero puede incrementar volatilidad.",
-    footer: "© David Gonzalez, si quieres saber más sobre mí, visita",
   },
   en: {
     back: "Back to Home",
@@ -419,7 +419,6 @@ const TEXTS = {
     copied: "ISIN copied",
     fixedIncomeInfo:
       "Global fixed income fund hedged to EUR with 33% corporate bonds, which increases diversification but also volatility.",
-    footer: "© David Gonzalez, want to know more about me? Visit",
   },
 } as const;
 
@@ -2348,19 +2347,8 @@ export default function App() {
             </div>
           </section>
         )}
-
-        <footer className="text-sm text-slate-500">
-          <span>{texts.footer}</span>{" "}
-          <a
-            href="https://dragner.net/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-cyan-600 hover:underline"
-          >
-            dragner.net
-          </a>
-        </footer>
       </main>
+      <Footer lang={lang} />
     </div>
   );
 }

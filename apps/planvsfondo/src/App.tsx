@@ -1,3 +1,4 @@
+import { Footer } from "../../shared/Footer";
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import {
   contributionLimits, fvAnnuity, liquidation, pensionNetIncome, REGIONS,
@@ -184,7 +185,6 @@ const TEXTS = {
     notes5: "Se mantienen las escalas de IRPF de 2026 durante toda la simulación. Se asume declaración individual, sin cargas familiares, en una de las 15 comunidades incluidas, con jubilación a los 67 años. El salario se modela con cotizaciones estimadas de un contrato indefinido en el Régimen General. Se aplican las reducciones generales del trabajo, los mínimos personales y la deducción por rentas bajas del trabajo cuando procede.",
     notes6: "El rescate del plan se suma a la pensión como rendimiento del trabajo. El fondo tributa en la base del ahorro (19 %, 21 %, 23 %, 27 % y 30 %) por la ganancia de las participaciones más antiguas vendidas (FIFO). Se supone que no hay otras rentas, deducciones particulares, aportaciones antiguas con reducción transitoria ni cambios de residencia.",
     legalSources: "Fuentes fiscales",
-    footer: "© David Gonzalez, si quieres saber más sobre mí, visita",
     moreInfo: "Más información",
     langES: "ES",
     langEN: "EN",
@@ -248,7 +248,6 @@ const TEXTS = {
     notes5: "The simulation uses the 2026 income tax scales throughout. It assumes an individual tax return, no dependants, residence in one of the 15 regions listed, and retirement at 67. Salary uses estimated social security contributions for a permanent employee under the general scheme. Standard employment relief, personal allowances and the low-income employment tax credit apply where eligible.",
     notes6: "Plan withdrawals are added to the state pension as employment income. The fund is taxed at savings rates (19%, 21%, 23%, 27% and 30%) on realized gains from the oldest units sold first (FIFO). The simulation assumes no other income, individual deductions, legacy contributions eligible for transitional relief or changes in residence.",
     legalSources: "Tax sources",
-    footer: "© David Gonzalez, if you want to know more about me, visit",
     moreInfo: "More info",
     langES: "ES",
     langEN: "EN",
@@ -969,11 +968,11 @@ export default function App() {
                   </li>
                 </ul>
               </div>
-              <div className="mt-6 text-sm text-gray-600">{t.footer} <a className="text-cyan-700 hover:underline" href="https://dragner.net/" target="_blank" rel="noopener"><strong>dragner.net</strong></a></div>
             </div>
           </div>
         </div>
       </div>
+      <Footer lang={lang} />
     </div>
   );
 }

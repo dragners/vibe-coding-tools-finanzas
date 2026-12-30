@@ -1,3 +1,4 @@
+import { Footer } from "../../shared/Footer";
 import React, {
   useCallback,
   useEffect,
@@ -178,7 +179,6 @@ const TEXTS = {
     back: "Volver a Inicio",
     descriptionLink: "Ver ficha en Morningstar",
     commentPlaceholder: "-",
-    footer: "© David Gonzalez, si quieres saber más sobre mí, visita",
     mockNotice:
       "Mostrando datos de ejemplo por falta de conexión con la API. Las cifras pueden no coincidir con los últimos datos reales.",
   },
@@ -241,7 +241,6 @@ const TEXTS = {
     back: "Back to Home",
     descriptionLink: "View on Morningstar",
     commentPlaceholder: "-",
-    footer: "© David Gonzalez, want to know more about me? Visit",
     mockNotice:
       "Displaying sample data because the live API is unavailable. Figures may differ from the latest real data.",
   },
@@ -2016,7 +2015,7 @@ export default function App() {
   }, [fetchData, shouldAutoRefresh]);
 
   return (
-    <div className="relative min-h-[100dvh] text-gray-900">
+    <div className="relative flex min-h-[100dvh] flex-col text-gray-900">
       <style>{`
         .landing-bg{position:fixed;inset:0;z-index:-1;background:
           radial-gradient(900px 600px at 10% 0%, rgba(14,165,233,.12), transparent 60%),
@@ -2154,19 +2153,8 @@ export default function App() {
         )}
 
         <p className="text-xs text-gray-500 max-w-3xl">{texts.dataNote}</p>
-
-        <footer className="text-sm text-gray-500">
-          <span>{texts.footer}</span>{" "}
-          <a
-            href="https://dragner.net/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-cyan-600 hover:underline"
-          >
-            dragner.net
-          </a>
-        </footer>
       </main>
+      <Footer lang={lang} />
     </div>
   );
 }
