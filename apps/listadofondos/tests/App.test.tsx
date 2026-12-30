@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App, { type ApiPayload, type FundRow } from "../src/App";
+import homeHtml from "../../../landing/index.html?raw";
 
 function product(name: string, isin: string, morningstarId: string, ter: FundRow["ter"] = "0,2"): FundRow {
   return { name, isin, morningstarId, ter, category: "Equity Global", comment: "", url: "", performance: {}, sharpe: {}, sortino: {}, volatility: {} };
@@ -27,6 +28,22 @@ async function load(payload: Partial<ApiPayload> = {}) {
 const checkbox = (name: string) => screen.getByRole("checkbox", { name: `Seleccionar para comparar: ${name}`, exact: true }) as HTMLInputElement;
 const compare = (provider: string) => screen.getByText(new RegExp(`^Comparar en ${provider}`));
 const fundNames = () => Array.from(document.querySelectorAll("tbody tr.align-middle td:first-child a")).map((element) => element.textContent);
+
+it("keeps the shared footer in sync with the home page in both languages", async () => {
+  const user = await load();
+  const home = new DOMParser().parseFromString(homeHtml, "text/html").querySelector("footer")!;
+  const footer = screen.getByRole("contentinfo");
+  const lines = (element: HTMLElement) =>
+    Array.from(element.querySelectorAll("strong, a, p"), (node) => node.textContent?.trim());
+  expect(footer.querySelector("a")?.href).toBe(home.querySelector("a")?.href);
+  expect(lines(footer)).toEqual(lines(home));
+
+  await user.click(screen.getByRole("button", { name: "EN" }));
+  home.querySelectorAll<HTMLElement>("[data-en]").forEach((node) => {
+    node.textContent = node.dataset.en!;
+  });
+  expect(lines(footer)).toEqual(lines(home));
+});
 
 it("shows and filters Cat Bond independently from other bond funds, including aliases and language changes", async () => {
   const fermat = "Fermat Cat Bond Ord EUR Acc", gam = "GAM Swiss Re Cat Bond EUR Acc";

@@ -1,3 +1,4 @@
+import { Footer } from "../../shared/Footer";
 import { monthlyPayment, simulate } from "./calculations";
 import { calcPurchaseTax, CCAA_LIST } from "./taxes";
 import type { HomeType } from "./taxes";
@@ -1249,13 +1250,8 @@ export default function App() {
               <li><a className="underline" href="https://www.hacienda.gob.es/es-ES/Areas%20Tematicas/Financiacion%20Autonomica/Paginas/Tributacion-Autonomica-2026.aspx">{lang === 'es' ? 'Hacienda: tributación autonómica 2026' : 'Spanish Treasury: 2026 regional taxes'}</a></li>
             </ul>
           </details>
-
-          {/* ── Footer ── */}
-          <div className="text-base md:text-lg text-gray-500 mt-6">
-            &copy; David Gonzalez, si quieres saber más sobre mí, visita{' '}
-            <a href="https://dragner.net" className="text-cyan-600 hover:underline" target="_blank" rel="noreferrer">dragner.net</a>
-          </div>
         </div>
+        <Footer lang={lang} />
       </div>
     </>
   );
