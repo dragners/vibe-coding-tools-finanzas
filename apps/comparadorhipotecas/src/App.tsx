@@ -1,3 +1,4 @@
+import { Footer } from "../../shared/Footer";
 import { calculateMortgageOffer } from "./calculations";
 import React, { useMemo, useState, useEffect, useRef, useId } from "react";
 
@@ -1041,14 +1042,10 @@ export default function App() {
                 </ul>
               </div>
             </div>
-
-            <div className="text-base md:text-lg text-gray-500 mt-6">
-              © David Gonzalez, si quieres saber más sobre mí, visita <a href="https://dragner.net" className="text-cyan-600 hover:underline" target="_blank" rel="noreferrer">dragner.net</a>
-            </div>
           </div>
         </div>
+        <Footer lang={lang} />
       </div>
-
     </>
   );
 }

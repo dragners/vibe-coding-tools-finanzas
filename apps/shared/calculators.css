@@ -6,7 +6,7 @@ body {
   font: 16px/1.5 system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.screen { min-height: 100vh; font-variant-numeric: tabular-nums }
+.screen { font-variant-numeric: tabular-nums }
 .screen :is(h2, h3) { letter-spacing: -.03em; line-height: 1.18; text-wrap: pretty; font-weight: 720 }
 .screen h2 { font-size: 1.22rem }
 .screen :is(.text-gray-900, .text-gray-800, .text-gray-700, .text-slate-800) { color: var(--ink) }

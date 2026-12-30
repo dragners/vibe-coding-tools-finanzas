@@ -21,8 +21,9 @@
   --soft: #12324c;
 }
 
+.screen { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh }
 .screen .topbar { background: var(--surface); border-bottom: 1px solid var(--line) }
-.screen .topbar > div, .page { width: min(1080px, 92%); margin-inline: auto; padding-inline: 0 }
+.screen .topbar > div, .page, .screen .tool-footer__inner { width: min(1080px, 92%); margin-inline: auto; padding-inline: 0 }
 .topbar > div {
   display: flex;
   align-items: center;
