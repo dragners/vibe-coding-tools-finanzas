@@ -4,7 +4,7 @@ ENV ASTRO_TELEMETRY_DISABLED=1
 COPY apps/notas/package*.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 COPY apps/notas/ ./
-RUN npm run build
+RUN npm run build && mv dist/sitemap.xml /build/sitemap.xml
 
 # --- Builder de herramientas ---
 FROM node:20-alpine AS builder
@@ -47,6 +47,7 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Landing en la raíz
 COPY landing/ /usr/share/nginx/html/
+COPY --from=notes /build/sitemap.xml /usr/share/nginx/html/sitemap.xml
 
 COPY --from=notes /build/dist/ /usr/share/nginx/html/notas/
 

@@ -1,4 +1,7 @@
 const $ = selector => document.querySelector(selector);
+const spanishTitle = document.title;
+const description = $('meta[name="description"]');
+const spanishDescription = description.content;
 const translations = Array.from(document.querySelectorAll('[data-en]'), node => ({
   node, es: node.textContent, en: node.dataset.en
 }));
@@ -48,8 +51,8 @@ function updateLanguage() {
   root.lang = lang;
   const es = lang === 'es';
   translations.forEach(entry => { entry.node.textContent = entry[lang]; });
-  document.title = $('.brand span').textContent + ' · David González';
-  $('meta[name="description"]').content = $('.intro').textContent;
+  document.title = es ? spanishTitle : 'Financial calculators and investment analysis · David González';
+  description.content = es ? spanishDescription : 'Compare mortgages, weigh up buying versus renting and plan your portfolio. Free tools and personal insights on saving and investing in Spain.';
   light.setAttribute('aria-label', es ? 'Tema claro' : 'Light theme');
   dark.setAttribute('aria-label', es ? 'Tema oscuro' : 'Dark theme');
   $('.theme-switch').setAttribute('aria-label', es ? 'Selector de tema' : 'Theme');

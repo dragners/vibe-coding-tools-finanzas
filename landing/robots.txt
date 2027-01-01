@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Mantener la preferencia de no entrenamiento también en el origen.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Disallow: /
+
+Sitemap: https://finanzas.dragner.net/sitemap.xml
