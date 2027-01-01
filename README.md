@@ -53,10 +53,18 @@ node --test tests/financial-calculators.test.mjs apps/planvsfondo/tests/calculat
 
 El listado de fondos, su API y el blog también tienen pruebas propias. Instala las dependencias con `npm ci` y ejecuta `npm test` en `apps/listadofondos/`, `services/listadofondos-api/` o `apps/notas/`, según el cambio.
 
+## SEO y rastreo
+
+Vite genera los metadatos de las herramientas con [toolSeo.ts](apps/shared/toolSeo.ts). Las tarjetas para compartir se guardan en `landing/og/` en formato PNG de 1200 × 630. Ejecuta `node --test tests/seo.test.mjs` con Node 24 para comprobar las herramientas enlazadas desde Inicio.
+
+Astro genera [el sitemap](apps/notas/src/pages/sitemap.xml.ts) a partir de las rutas fijas y todos los artículos publicados, incluidas las traducciones disponibles. Docker lo coloca en `/sitemap.xml`. Si una nota ha tenido una revisión sustancial, se puede indicar su fecha real con `updated: AAAA-MM-DD` en el MDX de ese idioma. Si falta, se omiten `lastmod` y `dateModified`.
+
+[robots.txt](landing/robots.txt) anuncia el sitemap y expresa las preferencias de rastreo del origen. Cloudflare puede añadir sus propias directivas. Tras desplegar, revisa el fichero público y envía el sitemap a Google Search Console y Bing Webmaster Tools. Nginx marca las simulaciones compartidas y la API de fondos con `X-Robots-Tag: noindex`. Cualquiera que reciba un enlace de simulación puede seguir abriéndolo.
+
 ## Añadir una herramienta React/Vite
 
 1. Copia `apps/ejemplo/` a `apps/mi-app/` y actualiza el nombre del paquete. La plantilla queda fuera de la imagen de producción.
-2. Configura la ruta base de Vite en `/mi-app/`.
+2. Configura la ruta base de Vite en `/mi-app/`, registra el complemento `toolSeo()` y añade la ruta a sus metadatos y al sitemap. Incluye la tarjeta `landing/og/mi-app.png`.
 3. Añade la instalación, la compilación y la copia de `dist/` a `/usr/share/nginx/html/mi-app/` en el Dockerfile.
 4. Si la aplicación usa rutas del lado del cliente, configura su entrada en `nginx.conf` siguiendo el ejemplo de `/comparadorhipotecas/`.
 5. Para enlazar la aplicación desde la portada, añade la tarjeta y sus traducciones a `landing/index.html`.

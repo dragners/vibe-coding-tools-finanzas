@@ -30,6 +30,7 @@ export const collections = {
       title: z.string().min(1),
       description: z.string().min(1),
       date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
       cover: image(),
       coverAlt: z.string().default(''),
       draft: z.boolean().default(false),
